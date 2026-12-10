@@ -3,90 +3,170 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#08121f">
+<meta name="theme-color" content="#071426">
 <meta name="description" content="Workvique — discover remote work without borders. Explore global opportunities and build your next career move.">
 <title>Workvique — Work Without Borders</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237eb8ff'/%3E%3Cstop offset='1' stop-color='%239be4d0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='17' fill='%230e1b2b'/%3E%3Cpath d='M10 17h9l8 25 7-18h7l7 18 7-25h9L52 50h-9l-6-16-6 16h-9z' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%2365B7FF'/%3E%3Cstop offset='1' stop-color='%23267BFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='17' fill='%23102744'/%3E%3Cpath d='M10 17h9l8 25 7-18h7l7 18 7-25h9L52 50h-9l-6-16-6 16h-9z' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#08121f;--panel:#0e1b2b;--panel2:#122238;--line:rgba(190,211,235,.13);--text:#f2f6fb;--muted:#91a2b8;--blue:#7eb8ff;--mint:#9be4d0;--white:#fff}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif}button,input{font:inherit}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
-.topline{height:3px;background:linear-gradient(90deg,#7eb8ff,#9be4d0,#d7c5ff)}
-header{height:82px;border-bottom:1px solid var(--line);display:flex;align-items:center;position:relative;z-index:5;background:rgba(8,18,31,.94);backdrop-filter:blur(16px)}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:11px;font:800 22px Manrope,sans-serif;letter-spacing:-1px}.brand-mark{width:39px;height:39px;border:1px solid rgba(126,184,255,.55);border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(126,184,255,.2),rgba(155,228,208,.08));box-shadow:0 0 24px rgba(126,184,255,.12);overflow:hidden}.brand-mark svg{width:29px;height:29px}.brand-name{color:#f2f6fb}.brand-name span{color:var(--blue)}
-.navlinks{display:flex;gap:30px;color:#b3c0d0;font-size:13px}.navlinks a:hover{color:white}.nav-actions{display:flex;align-items:center;gap:18px;font-size:13px}.signin{color:#c4d0de}.nav-cta,.primary{border:0;border-radius:999px;background:#eaf3ff;color:#0a1727;padding:12px 19px;font-weight:700;cursor:pointer;transition:.2s}.nav-cta:hover,.primary:hover{transform:translateY(-2px);background:white}
-.hero{position:relative;overflow:hidden;padding:88px 0 70px;background:radial-gradient(ellipse at 78% 35%,rgba(43,93,145,.2),transparent 34%),linear-gradient(180deg,#091523 0%,#08121f 100%)}
-.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(190,211,235,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(190,211,235,.025) 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
-.hero-grid{display:grid;grid-template-columns:1.06fr .94fr;align-items:center;gap:40px;position:relative;z-index:1}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--mint);font-size:11px;letter-spacing:2px;font-weight:700;text-transform:uppercase}.eyebrow:before{content:"";width:22px;height:1px;background:var(--mint)}
-h1{font:800 clamp(42px,5.6vw,70px)/1.07 Manrope,sans-serif;letter-spacing:-3.5px;margin:22px 0 20px;max-width:650px}h1 em{font-style:normal;color:var(--blue)}.hero-copy{color:#a5b4c7;line-height:1.8;font-size:16px;max-width:510px;margin:0 0 30px}
-.searchbox{display:flex;align-items:center;gap:10px;background:#f4f7fb;padding:7px;border-radius:15px;max-width:590px;box-shadow:0 18px 50px rgba(0,0,0,.22)}.searchbox input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#172438;padding:12px 13px;font-size:14px}.searchbox input::placeholder{color:#7d8998}.searchbox button{white-space:nowrap;padding:13px 19px;border-radius:10px}.hero-meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;color:#8294aa;font-size:11px;letter-spacing:.5px}.hero-meta b{color:#dce8f6;font-weight:600}
-.visual{min-height:410px;position:relative;display:grid;place-items:center}.globe{width:min(350px,75vw);aspect-ratio:1;border-radius:50%;position:relative;border:1px solid rgba(126,184,255,.26);background:radial-gradient(circle at 35% 32%,rgba(126,184,255,.22),rgba(26,64,103,.12) 38%,rgba(8,18,31,.1) 68%);box-shadow:inset -25px -20px 70px rgba(0,0,0,.4),0 0 90px rgba(65,133,196,.12)}
-.globe:before,.globe:after{content:"";position:absolute;border:1px solid rgba(126,184,255,.2);border-radius:50%;inset:12% 28%}.globe:after{inset:28% 12%}.longitude{position:absolute;inset:0;border:1px solid rgba(126,184,255,.2);border-radius:50%;transform:rotate(28deg) scaleX(.43)}.latitude{position:absolute;left:0;right:0;top:34%;height:32%;border:1px solid rgba(126,184,255,.2);border-radius:50%}
-.globe-core{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 60% 40%,transparent 35%,rgba(126,184,255,.1) 70%,transparent 72%);overflow:hidden}.glow-dot{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 15px var(--mint)}.d1{top:29%;left:35%}.d2{top:49%;left:68%}.d3{top:68%;left:43%}.orbit{position:absolute;inset:-9%;border:1px solid rgba(155,228,208,.3);border-radius:50%;transform:rotate(-25deg) scaleY(.38)}.orbit-dot{position:absolute;top:2%;left:22%;width:10px;height:10px;background:var(--blue);border-radius:50%;box-shadow:0 0 18px var(--blue)}
-.float-card{position:absolute;background:rgba(15,31,49,.92);border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:0 15px 40px rgba(0,0,0,.25);backdrop-filter:blur(12px)}.float-card small{display:block;color:#879ab0;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}.float-card strong{font:700 14px Manrope}.float-a{top:42px;right:0}.float-b{bottom:42px;left:-5px}.status{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:7px}
-.trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:19px 0}.trust-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#71849b;font-size:10px;letter-spacing:1.5px;font-weight:700}.trust-item{display:flex;align-items:center;gap:9px}.trust-item:before{content:"";width:5px;height:5px;border-radius:50%;background:#7eb8ff}
-section{padding:76px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:27px}.kicker{color:var(--mint);font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700}.section-head h2{font:800 clamp(28px,3.7vw,42px)/1.15 Manrope;margin:12px 0 0;letter-spacing:-1.8px}.section-head p{color:var(--muted);font-size:13px;line-height:1.7;max-width:390px;margin:0}
-.filters{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 20px}.filter{background:transparent;color:#a9b8ca;border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-size:12px;cursor:pointer}.filter.active,.filter:hover{background:#eaf3ff;color:#102034;border-color:#eaf3ff}
-.jobs{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.job{background:linear-gradient(145deg,#102035,#0c1929);border:1px solid var(--line);border-radius:17px;padding:21px;transition:.2s}.job:hover{border-color:rgba(126,184,255,.45);transform:translateY(-3px)}.job-top{display:flex;justify-content:space-between;gap:12px}.company{display:flex;align-items:center;gap:12px}.company-logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#1b3450;color:#b8d8ff;font:800 15px Manrope}.company-name{font-weight:700;font-size:13px}.company-role{font-size:11px;color:#8fa1b7;margin-top:4px}.save{border:1px solid var(--line);background:transparent;color:#9fb0c4;width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:17px}.save.saved{color:var(--mint);border-color:var(--mint)}.job h3{font:700 18px Manrope;margin:21px 0 13px;letter-spacing:-.4px}.tags{display:flex;gap:7px;flex-wrap:wrap}.tag{font-size:10px;color:#a9bbcf;background:rgba(126,184,255,.08);border:1px solid rgba(126,184,255,.12);padding:6px 9px;border-radius:6px}.job-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);margin-top:18px;padding-top:15px}.salary{font-size:12px;color:#dce8f6;font-weight:700}.eligibility{font-size:10px;color:var(--mint)}.demo-note{color:#74869b;font-size:11px;margin-top:16px;line-height:1.6}
-.categories{background:#0b1726;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.category{padding:20px;border:1px solid var(--line);border-radius:15px;background:#0e1d2e;cursor:pointer;transition:.2s}.category:hover{border-color:rgba(155,228,208,.5);transform:translateY(-3px)}.cat-icon{font-size:20px;margin-bottom:17px}.category strong{display:block;font:700 14px Manrope}.category small{display:block;color:#8497ad;font-size:11px;margin-top:7px}
-.concierge{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}.concierge-panel{background:linear-gradient(145deg,#12263d,#0d1a2a);border:1px solid rgba(126,184,255,.2);border-radius:22px;padding:25px;box-shadow:0 25px 70px rgba(0,0,0,.2)}.panel-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line)}.ai-brand{display:flex;align-items:center;gap:10px;font:700 13px Manrope}.ai-symbol{width:31px;height:31px;border-radius:10px;background:linear-gradient(135deg,#7eb8ff,#9be4d0);color:#0b1929;display:grid;place-items:center}.online{font-size:10px;color:var(--mint)}.chat-bubble{margin-top:18px;padding:14px;border-radius:13px;background:#1a3049;color:#c5d4e5;font-size:12px;line-height:1.7;max-width:90%}.chat-bubble.user{margin-left:auto;background:#dcecff;color:#14243a}.suggestions{display:flex;gap:7px;flex-wrap:wrap;margin-top:17px}.suggestions span{border:1px solid var(--line);border-radius:99px;padding:8px 10px;color:#9eb0c5;font-size:10px}.concierge-copy h2{font:800 clamp(30px,4vw,45px)/1.12 Manrope;letter-spacing:-2px;margin:13px 0 17px}.concierge-copy p{color:#9bacc0;line-height:1.8;font-size:14px}.feature-list{display:grid;gap:13px;margin:25px 0}.feature{display:flex;gap:11px;align-items:center;color:#c7d5e5;font-size:12px}.check{width:20px;height:20px;border-radius:50%;background:rgba(155,228,208,.12);color:var(--mint);display:grid;place-items:center;font-size:12px;flex:none}.secondary{display:inline-block;border:1px solid rgba(126,184,255,.45);color:#c9e0ff;padding:12px 18px;border-radius:999px;font-size:12px;font-weight:700}
-footer{border-top:1px solid var(--line);padding:30px 0;color:#7f91a7;font-size:11px}.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.footer-brand{font:800 17px Manrope;color:#eaf3ff}.footer-brand span{color:var(--blue)}.empty{grid-column:1/-1;padding:35px;text-align:center;color:#9bacc0;border:1px dashed var(--line);border-radius:15px}
-@media(max-width:800px){.navlinks{display:none}.hero{padding:65px 0 50px}.hero-grid{grid-template-columns:1fr}.visual{min-height:330px;max-width:520px;width:100%;margin:auto}.float-a{right:0}.float-b{left:0}.jobs{grid-template-columns:1fr}.category-grid{grid-template-columns:repeat(2,1fr)}.concierge{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.section-head p{max-width:520px}}
-@media(max-width:480px){.wrap{width:min(100% - 28px,1160px)}header{height:70px}.brand{font-size:19px}.brand-mark{width:35px;height:35px}.nav-actions{gap:12px}.signin{display:none}.nav-cta{padding:10px 14px;font-size:11px}h1{letter-spacing:-2.4px}.hero-copy{font-size:14px}.searchbox{flex-wrap:wrap}.searchbox input{flex-basis:100%;padding:10px}.searchbox button{width:100%}.visual{min-height:290px}.globe{width:245px}.float-card{padding:10px 12px}.float-a{top:18px}.float-b{bottom:17px}.trust-inner{gap:13px}.trust-item{font-size:9px}section{padding:58px 0}.category{padding:16px}.job{padding:17px}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+/* Enables loading effects. A failsafe guarantees the page is never stuck behind the loader. */
+document.documentElement.classList.add('js');
+setTimeout(function(){document.documentElement.classList.add('loaded')},4500);
+</script>
+<link rel="stylesheet" href="styles.css?v=1">
+<script src="app.js?v=1" defer></script>
 </head>
 <body>
+
+<!-- Shared logo gradient (kept rendered, never display:none, so every logo can reference it) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="wg" gradientUnits="userSpaceOnUse" x1="5" y1="17" x2="58" y2="55"><stop stop-color="#65B7FF"/><stop offset="1" stop-color="#267BFF"/></linearGradient></defs></svg>
+
+<a class="skip-link" href="#jobs">Skip to roles</a>
+
+<div class="preloader" aria-hidden="true">
+  <div class="preloader-inner">
+    <span class="brand-mark"><svg viewBox="0 0 64 64" fill="none"><path d="M5 17h10l8 28 8-20h7l8 20 8-28h10L52 55H42L35 36l-7 19H18L5 17Z" fill="url(#wg)"/></svg></span>
+    <span class="preloader-bar"><i></i></span>
+  </div>
+</div>
+
 <div class="topline"></div>
-<header><div class="wrap nav">
-<a class="brand" href="#" aria-label="Workvique home">
-<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M5 17h10l8 28 8-20h7l8 20 8-28h10L52 55H42L35 36l-7 19H18L5 17Z" fill="url(#wg)"/><defs><linearGradient id="wg" x1="5" y1="17" x2="58" y2="55"><stop stop-color="#7eb8ff"/><stop offset="1" stop-color="#9be4d0"/></linearGradient></defs></svg></span>
-<span class="brand-name">Work<span>vique</span></span>
-</a>
-<nav class="navlinks" aria-label="Main navigation"><a href="#jobs">Find jobs</a><a href="#categories">Explore careers</a><a href="#concierge">Career concierge</a></nav>
-<div class="nav-actions"><a class="signin" href="#concierge">For job seekers</a><a class="nav-cta" href="#jobs">Explore opportunities ↗</a></div>
-</div></header>
-<main>
-<section class="hero"><div class="wrap hero-grid"><div>
-<div class="eyebrow">The world is your workplace</div><h1>Your next chapter<br>has <em>no borders.</em></h1>
-<p class="hero-copy">Discover remote opportunities from around the world. Find work that fits your skills, your ambitions, and the life you want to build.</p>
-<form class="searchbox" id="searchForm"><input id="searchInput" type="search" placeholder="Job title, skill or company..." aria-label="Search jobs"><button class="primary" type="submit">Discover jobs&nbsp; ↗</button></form>
-<div class="hero-meta"><span><b>GLOBAL</b> opportunities</span><span><b>REMOTE-FIRST</b> discovery</span><span><b>YOUR NEXT MOVE</b> starts here</span></div>
-</div><div class="visual" aria-label="Abstract globe representing worldwide remote work"><div class="globe"><div class="globe-core"><span class="glow-dot d1"></span><span class="glow-dot d2"></span><span class="glow-dot d3"></span></div><div class="longitude"></div><div class="latitude"></div><div class="orbit"><span class="orbit-dot"></span></div></div><div class="float-card float-a"><small>Opportunity knows no borders</small><strong>One world. More possibilities.</strong></div><div class="float-card float-b"><small><span class="status"></span>Built for remote work</small><strong>Find your place anywhere.</strong></div></div>
-</div></section>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Workvique home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M5 17h10l8 28 8-20h7l8 20 8-28h10L52 55H42L35 36l-7 19H18L5 17Z" fill="url(#wg)"/></svg></span>
+      <span class="brand-name">Work<span>vique</span></span>
+    </a>
+    <nav class="navlinks" aria-label="Main navigation">
+      <a href="#jobs" data-nav>Find jobs</a>
+      <a href="#categories" data-nav>Explore careers</a>
+      <a href="#concierge" data-nav>Career concierge</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="signin" href="#concierge">For job seekers</a>
+      <a class="btn btn-light nav-cta" href="#jobs">Explore opportunities ↗</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <div class="wrap mobile-menu-inner">
+      <a href="#jobs" data-nav>Find jobs</a>
+      <a href="#categories" data-nav>Explore careers</a>
+      <a href="#concierge" data-nav>Career concierge</a>
+      <a href="#concierge">For job seekers</a>
+      <a class="btn btn-light" href="#jobs">Explore opportunities ↗</a>
+    </div>
+  </div>
+  <span class="scroll-progress" aria-hidden="true"></span>
+</header>
+
+<main id="top">
+
+<section class="hero" id="home">
+  <canvas class="particles" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <div class="eyebrow hero-in" style="--d:0">The world is your workplace</div>
+      <h1 class="hero-in" style="--d:1">Your next chapter<br>has <em>no borders.</em></h1>
+      <p class="hero-copy hero-in" style="--d:2">Discover remote opportunities from around the world. Find work that fits your skills, your ambitions, and the life you want to build.</p>
+      <form class="searchbox hero-in" style="--d:3" id="searchForm" role="search">
+        <input id="searchInput" type="search" placeholder="Job title, skill or company..." aria-label="Search jobs" autocomplete="off">
+        <button class="btn btn-blue" type="submit">Discover jobs&nbsp; ↗</button>
+      </form>
+      <div class="hero-meta hero-in" style="--d:4"><span><b>GLOBAL</b> opportunities</span><span><b>REMOTE-FIRST</b> discovery</span><span><b>YOUR NEXT MOVE</b> starts here</span></div>
+    </div>
+
+    <div class="visual" role="img" aria-label="Glowing Earth representing worldwide remote work">
+      <div class="earth-wrap">
+        <div class="earth-fallback"></div>
+        <canvas class="earth" id="earth" aria-hidden="true"></canvas>
+      </div>
+      <div class="float-card float-a"><small>Opportunity knows no borders</small><strong>One world. More possibilities.</strong></div>
+      <div class="float-card float-b"><small><span class="status"></span>Built for remote work</small><strong>Find your place anywhere.</strong></div>
+    </div>
+  </div>
+</section>
+
 <div class="trust"><div class="wrap trust-inner"><span class="trust-item">REMOTE-FIRST DISCOVERY</span><span class="trust-item">GLOBAL CAREER PATHS</span><span class="trust-item">CLEAR ELIGIBILITY</span><span class="trust-item">CAREER-FOCUSED TOOLS</span></div></div>
-<section id="jobs"><div class="wrap"><div class="section-head"><div><div class="kicker">Curated possibilities</div><h2>Explore remote roles</h2></div><p>Discover the kind of work that can move your career forward. Filter by the path that feels right.</p></div>
-<div class="filters" id="filters"><button class="filter active" data-filter="All">All opportunities</button><button class="filter" data-filter="Entry level">Entry level</button><button class="filter" data-filter="Experienced">Experienced</button><button class="filter" data-filter="Internship">Internships</button><button class="filter" data-filter="Freelance">Freelance</button></div>
-<div class="jobs" id="jobList"></div><p class="demo-note">Preview notice: These sample roles demonstrate the interface only. They are not verified live vacancies or confirmed openings. Live job feeds and eligibility verification will be connected in a later build.</p></div></section>
-<section class="categories" id="categories"><div class="wrap"><div class="section-head"><div><div class="kicker">Find your direction</div><h2>Explore by career path</h2></div><p>Start with an area that matches your interests, then narrow your search.</p></div>
-<div class="category-grid"><div class="category" data-search="design"><div class="cat-icon">✳</div><strong>Design & Creative</strong><small>Visual, product and creative work</small></div><div class="category" data-search="development"><div class="cat-icon">⌘</div><strong>Technology</strong><small>Build products and digital tools</small></div><div class="category" data-search="marketing"><div class="cat-icon">↗</div><strong>Marketing</strong><small>Grow brands and communities</small></div><div class="category" data-search="support"><div class="cat-icon">◎</div><strong>Customer Support</strong><small>Help people, from anywhere</small></div></div></div></section>
-<section id="concierge"><div class="wrap concierge"><div class="concierge-panel"><div class="panel-top"><div class="ai-brand"><span class="ai-symbol">✧</span>Workvique Career Concierge</div><span class="online">● Preview</span></div><div class="chat-bubble">Hi! Tell me where you want your career to go. I can help you plan your next step.</div><div class="chat-bubble user">I want to find remote work that matches my skills.</div><div class="chat-bubble">A great place to start is understanding your experience, strengths and preferred work location. Your career path should fit you.</div><div class="suggestions"><span>Improve my CV</span><span>Explore career paths</span><span>Prepare for interviews</span></div></div>
-<div class="concierge-copy"><div class="kicker">More than a job search</div><h2>A smarter way to navigate your career.</h2><p>Your career journey deserves more than another search bar. Workvique is being designed to bring job discovery and practical career guidance together in one place.</p><div class="feature-list"><div class="feature"><span class="check">✓</span>CV feedback and skill-gap insights</div><div class="feature"><span class="check">✓</span>Career direction and job-hunt guidance</div><div class="feature"><span class="check">✓</span>Interview practice and preparation</div></div><a class="secondary" href="mailto:workviquejobs@gmail.com?subject=Workvique%20Career%20Concierge">Get in touch ↗</a><p class="demo-note">The concierge shown here is a visual preview, not a functioning AI assistant yet. AI features require a secure model integration.</p></div></div></section>
+
+<section id="jobs">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div><div class="kicker">Curated possibilities</div><h2>Explore remote roles</h2></div>
+      <p>Discover the kind of work that can move your career forward. Filter by the path that feels right.</p>
+    </div>
+    <div class="filters reveal" style="--i:1" id="filters" role="group" aria-label="Filter roles">
+      <button class="filter active" type="button" data-filter="All" aria-pressed="true">All opportunities</button>
+      <button class="filter" type="button" data-filter="Entry level" aria-pressed="false">Entry level</button>
+      <button class="filter" type="button" data-filter="Experienced" aria-pressed="false">Experienced</button>
+      <button class="filter" type="button" data-filter="Internship" aria-pressed="false">Internships</button>
+      <button class="filter" type="button" data-filter="Freelance" aria-pressed="false">Freelance</button>
+    </div>
+    <div class="jobs" id="jobList"></div>
+    <p class="sr-only" id="resultsLive" aria-live="polite"></p>
+    <p class="demo-note reveal">Preview notice: These sample roles demonstrate the interface only. They are not verified live vacancies or confirmed openings. Live job feeds and eligibility verification will be connected in a later build.</p>
+  </div>
+</section>
+
+<section class="categories" id="categories">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div><div class="kicker">Find your direction</div><h2>Explore by career path</h2></div>
+      <p>Start with an area that matches your interests, then narrow your search.</p>
+    </div>
+    <div class="category-grid">
+      <div class="category spot reveal" style="--i:0" data-search="design" role="button" tabindex="0"><div class="cat-icon">✳</div><strong>Design &amp; Creative</strong><small>Visual, product and creative work</small></div>
+      <div class="category spot reveal" style="--i:1" data-search="development" role="button" tabindex="0"><div class="cat-icon">⌘</div><strong>Technology</strong><small>Build products and digital tools</small></div>
+      <div class="category spot reveal" style="--i:2" data-search="marketing" role="button" tabindex="0"><div class="cat-icon">↗</div><strong>Marketing</strong><small>Grow brands and communities</small></div>
+      <div class="category spot reveal" style="--i:3" data-search="support" role="button" tabindex="0"><div class="cat-icon">◎</div><strong>Customer Support</strong><small>Help people, from anywhere</small></div>
+    </div>
+  </div>
+</section>
+
+<section id="concierge">
+  <div class="wrap concierge">
+    <div class="concierge-panel reveal" id="conciergePanel">
+      <div class="panel-top">
+        <div class="ai-brand"><span class="ai-symbol">✧</span>Workvique Career Concierge</div>
+        <span class="online">Preview</span>
+      </div>
+      <div class="chat-bubble seq">Hi! Tell me where you want your career to go. I can help you plan your next step.</div>
+      <div class="chat-bubble user seq">I want to find remote work that matches my skills.</div>
+      <div class="chat-slot">
+        <div class="chat-bubble seq">A great place to start is understanding your experience, strengths and preferred work location. Your career path should fit you.</div>
+        <div class="chat-bubble typing" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+      <div class="suggestions"><span class="seq" style="--s:0">Improve my CV</span><span class="seq" style="--s:1">Explore career paths</span><span class="seq" style="--s:2">Prepare for interviews</span></div>
+    </div>
+
+    <div class="concierge-copy">
+      <div class="kicker reveal">More than a job search</div>
+      <h2 class="reveal" style="--i:1">A smarter way to navigate your career.</h2>
+      <p class="reveal" style="--i:2">Your career journey deserves more than another search bar. Workvique is being designed to bring job discovery and practical career guidance together in one place.</p>
+      <div class="feature-list">
+        <div class="feature reveal" style="--i:3"><span class="check">✓</span>CV feedback and skill-gap insights</div>
+        <div class="feature reveal" style="--i:4"><span class="check">✓</span>Career direction and job-hunt guidance</div>
+        <div class="feature reveal" style="--i:5"><span class="check">✓</span>Interview practice and preparation</div>
+      </div>
+      <a class="btn btn-ghost reveal" style="--i:6" href="mailto:workviquejobs@gmail.com?subject=Workvique%20Career%20Concierge">Get in touch ↗</a>
+      <p class="demo-note reveal" style="--i:7">The concierge shown here is a visual preview, not a functioning AI assistant yet. AI features require a secure model integration.</p>
+    </div>
+  </div>
+</section>
+
 </main>
-<footer><div class="wrap footer-inner"><div class="footer-brand">Work<span>vique</span></div><span>Where work meets opportunity.</span><a href="mailto:workviquejobs@gmail.com">workviquejobs@gmail.com</a><span>© <span id="year"></span> Workvique</span></div></footer>
-<script>
-const sampleJobs=[
-{id:1,company:"Northstar Studio",initials:"N",role:"Junior Product Designer",type:"Entry level",category:"design",pay:"$45k–$60k / year",mode:"Full-time",region:"Eligibility to be confirmed"},
-{id:2,company:"Cloudline Systems",initials:"C",role:"Frontend Developer",type:"Experienced",category:"development",pay:"$70k–$95k / year",mode:"Full-time",region:"Eligibility to be confirmed"},
-{id:3,company:"Goodkind Media",initials:"G",role:"Social Media Assistant",type:"Internship",category:"marketing",pay:"Paid internship",mode:"Internship",region:"Eligibility to be confirmed"},
-{id:4,company:"Orbit Support",initials:"O",role:"Customer Support Associate",type:"Entry level",category:"support",pay:"$18–$24 / hour",mode:"Part-time",region:"Eligibility to be confirmed"},
-{id:5,company:"Independent Projects",initials:"✦",role:"Brand Identity Designer",type:"Freelance",category:"design",pay:"Project-based",mode:"Freelance",region:"Eligibility to be confirmed"},
-{id:6,company:"Brightpath Digital",initials:"B",role:"Growth Marketing Specialist",type:"Experienced",category:"marketing",pay:"$55k–$75k / year",mode:"Full-time",region:"Eligibility to be confirmed"}
-];
-let activeFilter="All",searchTerm="",saved=[];
-try{saved=JSON.parse(localStorage.getItem("workvique-saved")||"[]");if(!Array.isArray(saved))saved=[];}catch(e){saved=[];}
-function renderJobs(){
- const list=document.getElementById("jobList");
- const filtered=sampleJobs.filter(job=>(activeFilter==="All"||job.type===activeFilter)&&(`${job.company} ${job.role} ${job.category} ${job.mode}`).toLowerCase().includes(searchTerm));
- if(!filtered.length){list.innerHTML='<div class="empty">No matching sample roles. Try another search or filter.</div>';return;}
- list.innerHTML=filtered.map(job=>`<article class="job"><div class="job-top"><div class="company"><div class="company-logo">${job.initials}</div><div><div class="company-name">${job.company}</div><div class="company-role">${job.mode}</div></div></div><button class="save ${saved.includes(job.id)?"saved":""}" type="button" aria-label="Save ${job.role}" aria-pressed="${saved.includes(job.id)}" onclick="toggleSave(${job.id})">${saved.includes(job.id)?"♥":"♡"}</button></div><h3>${job.role}</h3><div class="tags"><span class="tag">${job.type}</span><span class="tag">Remote</span><span class="tag">${job.category}</span></div><div class="job-bottom"><span class="salary">${job.pay}</span><span class="eligibility">${job.region}</span></div></article>`).join("");
-}
-function toggleSave(id){saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];try{localStorage.setItem("workvique-saved",JSON.stringify(saved));}catch(e){}renderJobs();}
-document.getElementById("filters").addEventListener("click",e=>{const btn=e.target.closest("[data-filter]");if(!btn)return;activeFilter=btn.dataset.filter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===btn));renderJobs();});
-document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();searchTerm=document.getElementById("searchInput").value.trim().toLowerCase();renderJobs();document.getElementById("jobs").scrollIntoView({behavior:"smooth"});});
-document.querySelectorAll(".category[data-search]").forEach(card=>card.addEventListener("click",()=>{searchTerm=card.dataset.search;document.getElementById("searchInput").value=card.dataset.search;activeFilter="All";document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.filter==="All"));renderJobs();document.getElementById("jobs").scrollIntoView({behavior:"smooth"});}));
-document.getElementById("year").textContent=new Date().getFullYear();
-renderJobs();
-</script>
-</body></html>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="footer-brand">Work<span>vique</span></div>
+    <span>Where work meets opportunity.</span>
+    <a href="mailto:workviquejobs@gmail.com">workviquejobs@gmail.com</a>
+    <span>© <span id="year"></span> Workvique</span>
+  </div>
+</footer>
+
+</body>
+</html>
