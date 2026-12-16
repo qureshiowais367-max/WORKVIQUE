@@ -1,0 +1,154 @@
+const JOBS_URL = "./jobs.json";
+const grid = document.getElementById("jobGrid");
+const statusLine = document.getElementById("jobsStatus");
+const countLine = document.getElementById("jobsCount");
+const searchInput = document.getElementById("searchInput");
+const countrySelect = document.getElementById("countrySelect");
+const typeSelect = document.getElementById("typeSelect");
+const emptyState = document.getElementById("emptyState");
+let allJobs = [];
+let activeQuickFilter = "all";
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const textOf = value => Array.isArray(value) ? value.join(", ") : (value || "");
+const normalize = value => String(value || "").toLowerCase();
+const jobType = job => normalize(job.employmentType || job.employment_type || job.type);
+const jobTitle = job => job.title || "Remote opportunity";
+const company = job => job.companyName || job.company_name || "Hiring company";
+const locationText = job => textOf(job.locationRestrictions || job.location_restrictions || job.location || "Remote");
+const salaryText = job => {
+  const min = job.minSalary, max = job.maxSalary, currency = job.currency || "USD";
+  if (min && max) return `${currency} ${Number(min).toLocaleString()}–${Number(max).toLocaleString()}`;
+  if (min || max) return `${currency} ${Number(min || max).toLocaleString()}+`;
+  return "Salary not listed";
+};
+const dateText = job => {
+  const raw = job.pubDate || job.publishedAt || job.published_at;
+  if (!raw) return "Remote role";
+  const date = typeof raw === "number" ? new Date(raw > 1e12 ? raw : raw * 1000) : new Date(raw);
+  return Number.isNaN(date.getTime()) ? "Remote role" : `Posted ${date.toLocaleDateString(undefined,{month:"short",day:"numeric"})}`;
+};
+function isExpired(job) {
+  const expiry = job.expiryDate || job.expiry_date;
+  if (!expiry) return false;
+  const date = typeof expiry === "number" ? expiry * 1000 : new Date(expiry).getTime();
+  return Number.isFinite(date) && date < Date.now();
+}
+function matchesCountry(job, selected) {
+  if (selected === "all") return true;
+  const restrictions = normalize(locationText(job));
+  if (!restrictions || restrictions === "remote" || restrictions.includes("worldwide") || restrictions.includes("anywhere") || restrictions.includes("global")) return true;
+  const aliases = {
+    "united states":["united states","usa","u.s.","us only"],
+    "united kingdom":["united kingdom","uk","great britain"],
+    "united arab emirates":["united arab emirates","uae"],
+    "pakistan":["pakistan"],"canada":["canada"],"india":["india"],"australia":["australia"],
+    "germany":["germany"],"france":["france"],"philippines":["philippines"],
+    "bangladesh":["bangladesh"],"nigeria":["nigeria"],"south africa":["south africa"]
+  };
+  const terms = aliases[normalize(selected)] || [normalize(selected)];
+  // If a listing explicitly says "Worldwide" it is accepted; otherwise require a country match.
+  return terms.some(term => restrictions.includes(term));
+}
+function matchesQuick(job) {
+  const categories = normalize(textOf(job.categories || job.category || ""));
+  const title = normalize(jobTitle(job));
+  const type = jobType(job);
+  if (activeQuickFilter === "all") return true;
+  if (activeQuickFilter === "internship") return type.includes("intern");
+  if (activeQuickFilter === "freelance") return type.includes("freelance") || type.includes("contract");
+  if (activeQuickFilter === "entry") return /junior|entry|graduate|associate|trainee/.test(title + " " + categories);
+  if (activeQuickFilter === "experienced") return /senior|lead|manager|director|principal/.test(title + " " + categories);
+  return true;
+}
+function cardHTML(job) {
+  const logo = job.companyLogo || job.company_logo;
+  const mark = esc(company(job).trim().charAt(0).toUpperCase());
+  const link = job.applicationLink || job.application_link || job.url;
+  const safeLink = typeof link === "string" && /^https?:\/\//i.test(link) ? link : "";
+  const type = job.employmentType || job.employment_type || "Remote";
+  return `<article class="job-card">
+    <div class="job-card-top"><div class="company-logo">${logo ? `<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.remove()">` : mark}</div><span class="job-source">HIMALAYAS</span></div>
+    <h3>${esc(jobTitle(job))}</h3><div class="company-name">${esc(company(job))}</div>
+    <div class="job-meta"><span>${esc(locationText(job))}</span><span>${esc(type)}</span></div>
+    <div class="job-meta"><span>${esc(salaryText(job))}</span></div>
+    <div class="job-card-bottom"><span class="job-date">${esc(dateText(job))}</span>${safeLink ? `<a class="apply-link" href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer">View & apply ↗</a>` : `<span class="job-date">Application link unavailable</span>`}</div>
+  </article>`;
+}
+function renderJobs() {
+  const query = normalize(searchInput.value.trim());
+  const country = countrySelect.value;
+  const type = typeSelect.value;
+  const filtered = allJobs.filter(job => {
+    const searchable = normalize([jobTitle(job), company(job), textOf(job.categories), job.description, locationText(job)].join(" "));
+    const matchesType = type === "all" || jobType(job).includes(type);
+    return (!query || searchable.includes(query)) && matchesCountry(job,country) && matchesType && matchesQuick(job);
+  });
+  countLine.textContent = filtered.length.toLocaleString();
+  grid.innerHTML = filtered.slice(0,60).map(cardHTML).join("");
+  emptyState.hidden = filtered.length !== 0;
+  if (filtered.length) statusLine.textContent = `Showing ${Math.min(filtered.length,60)} of ${filtered.length.toLocaleString()} matching opportunities. Check each employer’s location requirements before applying.`;
+}
+async function loadJobs() {
+  try {
+    const response = await fetch(`${JOBS_URL}?v=${Date.now()}`, {cache:"no-store"});
+    if (!response.ok) throw new Error(`Jobs feed returned ${response.status}`);
+    const data = await response.json();
+    const jobs = Array.isArray(data) ? data : data.jobs;
+    if (!Array.isArray(jobs)) throw new Error("The jobs feed format was not recognised.");
+    allJobs = jobs.filter(job => job && !isExpired(job));
+    if (!allJobs.length) {
+      countLine.textContent = "0";
+      statusLine.textContent = "The jobs feed loaded, but it currently contains no active listings.";
+      grid.innerHTML = "";
+      emptyState.hidden = false;
+      return;
+    }
+    statusLine.textContent = `Jobs feed updated ${data.fetchedAt ? new Date(data.fetchedAt).toLocaleString() : "successfully"}.`;
+    renderJobs();
+  } catch (error) {
+    countLine.textContent = "—";
+    statusLine.textContent = "We couldn’t load the jobs feed. Please refresh in a moment.";
+    grid.innerHTML = `<div class="loading-card"><p>Job listings are temporarily unavailable.</p><small>${esc(error.message)}</small></div>`;
+  }
+}
+searchInput.addEventListener("input",renderJobs);
+countrySelect.addEventListener("change",renderJobs);
+typeSelect.addEventListener("change",renderJobs);
+document.getElementById("quickFilters").addEventListener("click",event => {
+  const button = event.target.closest("[data-filter]");
+  if (!button) return;
+  activeQuickFilter = button.dataset.filter;
+  document.querySelectorAll(".filter-chip").forEach(chip => chip.classList.toggle("active",chip === button));
+  renderJobs();
+});
+document.getElementById("resetFilters").addEventListener("click",() => {
+  searchInput.value = ""; countrySelect.value = "all"; typeSelect.value = "all"; activeQuickFilter = "all";
+  document.querySelectorAll(".filter-chip").forEach(chip => chip.classList.toggle("active",chip.dataset.filter === "all"));
+  renderJobs();
+});
+document.getElementById("cvFile").addEventListener("change",event => {
+  const file = event.target.files && event.target.files[0];
+  const output = document.getElementById("fileResult");
+  if (!file) return;
+  const allowed = /\.(pdf|doc|docx|txt)$/i.test(file.name);
+  if (!allowed) { output.textContent = "Please choose a PDF, DOC, DOCX or TXT file."; return; }
+  output.textContent = `${file.name} selected · ${(file.size/1024).toFixed(0)} KB. Your file has not been uploaded or analysed.`;
+});
+const tips = {
+  "I am starting my career":"Start with junior, trainee and entry-level searches. Highlight projects, coursework and practical skills, even if you have limited formal experience.",
+  "I want to change careers":"Identify 3–5 transferable skills from your current work, then search for roles where those skills appear in the job description.",
+  "I want flexible freelance work":"Explore contract and freelance listings. Prepare a short portfolio with 2–3 examples that demonstrate the service you offer."
+};
+document.querySelectorAll("[data-interest]").forEach(button => button.addEventListener("click",() => {
+  document.getElementById("guideResponse").textContent = tips[button.dataset.interest] || "Start by identifying your strongest skills and the type of role you want.";
+}));
+const menuToggle = document.getElementById("menuToggle");
+const mainNav = document.getElementById("mainNav");
+menuToggle.addEventListener("click",() => {
+  const open = mainNav.classList.toggle("open");
+  menuToggle.setAttribute("aria-expanded",String(open));
+});
+mainNav.querySelectorAll("a").forEach(link => link.addEventListener("click",() => mainNav.classList.remove("open")));
+document.getElementById("year").textContent = new Date().getFullYear();
+loadJobs();

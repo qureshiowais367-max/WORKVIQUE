@@ -1,172 +1,90 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#071426">
-<meta name="description" content="Workvique — discover remote work without borders. Explore global opportunities and build your next career move.">
-<title>Workvique — Work Without Borders</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%2365B7FF'/%3E%3Cstop offset='1' stop-color='%23267BFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='17' fill='%23102744'/%3E%3Cpath d='M10 17h9l8 25 7-18h7l7 18 7-25h9L52 50h-9l-6-16-6 16h-9z' fill='url(%23g)'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script>
-/* Enables loading effects. A failsafe guarantees the page is never stuck behind the loader. */
-document.documentElement.classList.add('js');
-setTimeout(function(){document.documentElement.classList.add('loaded')},4500);
-</script>
-<link rel="stylesheet" href="styles.css?v=1">
-<script src="app.js?v=1" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Discover remote jobs around the world with Workvique.">
+  <title>Workvique — Work without borders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-<!-- Shared logo gradient (kept rendered, never display:none, so every logo can reference it) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="wg" gradientUnits="userSpaceOnUse" x1="5" y1="17" x2="58" y2="55"><stop stop-color="#65B7FF"/><stop offset="1" stop-color="#267BFF"/></linearGradient></defs></svg>
-
-<a class="skip-link" href="#jobs">Skip to roles</a>
-
-<div class="preloader" aria-hidden="true">
-  <div class="preloader-inner">
-    <span class="brand-mark"><svg viewBox="0 0 64 64" fill="none"><path d="M5 17h10l8 28 8-20h7l8 20 8-28h10L52 55H42L35 36l-7 19H18L5 17Z" fill="url(#wg)"/></svg></span>
-    <span class="preloader-bar"><i></i></span>
-  </div>
-</div>
-
-<div class="topline"></div>
-
-<header class="site-header">
-  <div class="wrap nav">
-    <a class="brand" href="#top" aria-label="Workvique home">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M5 17h10l8 28 8-20h7l8 20 8-28h10L52 55H42L35 36l-7 19H18L5 17Z" fill="url(#wg)"/></svg></span>
-      <span class="brand-name">Work<span>vique</span></span>
-    </a>
-    <nav class="navlinks" aria-label="Main navigation">
-      <a href="#jobs" data-nav>Find jobs</a>
-      <a href="#categories" data-nav>Explore careers</a>
-      <a href="#concierge" data-nav>Career concierge</a>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Workvique home"><span class="brand-mark">W</span><span>work<span class="brand-light">vique</span></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    <nav class="main-nav" id="mainNav">
+      <a href="#jobs">Find jobs</a><a href="#how">How it works</a><a href="#concierge">Career concierge</a>
+      <a class="nav-mobile-cta" href="#jobs">Explore jobs <span>↗</span></a>
     </nav>
-    <div class="nav-actions">
-      <a class="signin" href="#concierge">For job seekers</a>
-      <a class="btn btn-light nav-cta" href="#jobs">Explore opportunities ↗</a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span><span></span></button>
-    </div>
-  </div>
-  <div class="mobile-menu" id="mobileMenu">
-    <div class="wrap mobile-menu-inner">
-      <a href="#jobs" data-nav>Find jobs</a>
-      <a href="#categories" data-nav>Explore careers</a>
-      <a href="#concierge" data-nav>Career concierge</a>
-      <a href="#concierge">For job seekers</a>
-      <a class="btn btn-light" href="#jobs">Explore opportunities ↗</a>
-    </div>
-  </div>
-  <span class="scroll-progress" aria-hidden="true"></span>
-</header>
+    <a class="header-cta" href="#jobs">Explore opportunities <span>↗</span></a>
+  </header>
 
-<main id="top">
-
-<section class="hero" id="home">
-  <canvas class="particles" aria-hidden="true"></canvas>
-  <div class="wrap hero-grid">
-    <div class="hero-text">
-      <div class="eyebrow hero-in" style="--d:0">The world is your workplace</div>
-      <h1 class="hero-in" style="--d:1">Your next chapter<br>has <em>no borders.</em></h1>
-      <p class="hero-copy hero-in" style="--d:2">Discover remote opportunities from around the world. Find work that fits your skills, your ambitions, and the life you want to build.</p>
-      <form class="searchbox hero-in" style="--d:3" id="searchForm" role="search">
-        <input id="searchInput" type="search" placeholder="Job title, skill or company..." aria-label="Search jobs" autocomplete="off">
-        <button class="btn btn-blue" type="submit">Discover jobs&nbsp; ↗</button>
-      </form>
-      <div class="hero-meta hero-in" style="--d:4"><span><b>GLOBAL</b> opportunities</span><span><b>REMOTE-FIRST</b> discovery</span><span><b>YOUR NEXT MOVE</b> starts here</span></div>
-    </div>
-
-    <div class="visual" role="img" aria-label="Glowing Earth representing worldwide remote work">
-      <div class="earth-wrap">
-        <div class="earth-fallback"></div>
-        <canvas class="earth" id="earth" aria-hidden="true"></canvas>
+  <main>
+    <section class="hero section-wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse-dot"></span> A WORLD OF WORK, OPEN TO YOU</div>
+        <h1>Your next chapter<br>has <span>no borders.</span></h1>
+        <p class="hero-intro">Find meaningful remote work with companies that value talent — wherever you are in the world.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#jobs">Explore opportunities <span>↗</span></a><a class="text-link" href="#how">Discover how it works <span>↓</span></a></div>
+        <div class="hero-proof"><div class="proof-avatars"><i>J</i><i>A</i><i>M</i><b>+</b></div><p><strong>Talent is everywhere.</strong><br>Your next opportunity can be too.</p></div>
       </div>
-      <div class="float-card float-a"><small>Opportunity knows no borders</small><strong>One world. More possibilities.</strong></div>
-      <div class="float-card float-b"><small><span class="status"></span>Built for remote work</small><strong>Find your place anywhere.</strong></div>
-    </div>
-  </div>
-</section>
-
-<div class="trust"><div class="wrap trust-inner"><span class="trust-item">REMOTE-FIRST DISCOVERY</span><span class="trust-item">GLOBAL CAREER PATHS</span><span class="trust-item">CLEAR ELIGIBILITY</span><span class="trust-item">CAREER-FOCUSED TOOLS</span></div></div>
-
-<section id="jobs">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <div><div class="kicker">Curated possibilities</div><h2>Explore remote roles</h2></div>
-      <p>Discover the kind of work that can move your career forward. Filter by the path that feels right.</p>
-    </div>
-    <div class="filters reveal" style="--i:1" id="filters" role="group" aria-label="Filter roles">
-      <button class="filter active" type="button" data-filter="All" aria-pressed="true">All opportunities</button>
-      <button class="filter" type="button" data-filter="Entry level" aria-pressed="false">Entry level</button>
-      <button class="filter" type="button" data-filter="Experienced" aria-pressed="false">Experienced</button>
-      <button class="filter" type="button" data-filter="Internship" aria-pressed="false">Internships</button>
-      <button class="filter" type="button" data-filter="Freelance" aria-pressed="false">Freelance</button>
-    </div>
-    <div class="jobs" id="jobList"></div>
-    <p class="sr-only" id="resultsLive" aria-live="polite"></p>
-    <p class="demo-note reveal">Preview notice: These sample roles demonstrate the interface only. They are not verified live vacancies or confirmed openings. Live job feeds and eligibility verification will be connected in a later build.</p>
-  </div>
-</section>
-
-<section class="categories" id="categories">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <div><div class="kicker">Find your direction</div><h2>Explore by career path</h2></div>
-      <p>Start with an area that matches your interests, then narrow your search.</p>
-    </div>
-    <div class="category-grid">
-      <div class="category spot reveal" style="--i:0" data-search="design" role="button" tabindex="0"><div class="cat-icon">✳</div><strong>Design &amp; Creative</strong><small>Visual, product and creative work</small></div>
-      <div class="category spot reveal" style="--i:1" data-search="development" role="button" tabindex="0"><div class="cat-icon">⌘</div><strong>Technology</strong><small>Build products and digital tools</small></div>
-      <div class="category spot reveal" style="--i:2" data-search="marketing" role="button" tabindex="0"><div class="cat-icon">↗</div><strong>Marketing</strong><small>Grow brands and communities</small></div>
-      <div class="category spot reveal" style="--i:3" data-search="support" role="button" tabindex="0"><div class="cat-icon">◎</div><strong>Customer Support</strong><small>Help people, from anywhere</small></div>
-    </div>
-  </div>
-</section>
-
-<section id="concierge">
-  <div class="wrap concierge">
-    <div class="concierge-panel reveal" id="conciergePanel">
-      <div class="panel-top">
-        <div class="ai-brand"><span class="ai-symbol">✧</span>Workvique Career Concierge</div>
-        <span class="online">Preview</span>
+      <div class="hero-art" aria-label="Abstract glowing global network illustration">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+        <div class="globe"><div class="globe-grid"></div><div class="globe-shine"></div><span class="globe-point point-one"></span><span class="globe-point point-two"></span><span class="globe-point point-three"></span></div>
+        <div class="float-card float-card-top"><span class="mini-icon">↗</span><span><b>Work from anywhere</b><small>Make the world your workplace</small></span></div>
+        <div class="float-card float-card-bottom"><span class="online-indicator"></span><span><b>New opportunities</b><small>Updated job discovery</small></span></div>
+        <div class="art-caption">GLOBAL TALENT. LIMITLESS POSSIBILITIES.</div>
       </div>
-      <div class="chat-bubble seq">Hi! Tell me where you want your career to go. I can help you plan your next step.</div>
-      <div class="chat-bubble user seq">I want to find remote work that matches my skills.</div>
-      <div class="chat-slot">
-        <div class="chat-bubble seq">A great place to start is understanding your experience, strengths and preferred work location. Your career path should fit you.</div>
-        <div class="chat-bubble typing" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="hero-bottom-line"><span>01 / GLOBAL CAREERS</span><span>BUILT FOR THE WAY THE WORLD WORKS NOW</span></div>
+    </section>
+
+    <section class="trust-strip"><div><span class="trust-star">✳</span> REMOTE-FIRST OPPORTUNITIES</div><div><span class="trust-star">✳</span> DISCOVER BY COUNTRY</div><div><span class="trust-star">✳</span> YOUR CAREER, YOUR DIRECTION</div></section>
+
+    <section class="jobs-section section-wrap" id="jobs">
+      <div class="section-heading">
+        <div><div class="eyebrow">THE WORLD IS HIRING</div><h2>Find work that <span>moves you.</span></h2><p>Explore remote opportunities from across the globe.</p></div>
+        <div class="jobs-count"><strong id="jobsCount">—</strong><span>opportunities<br>available</span></div>
       </div>
-      <div class="suggestions"><span class="seq" style="--s:0">Improve my CV</span><span class="seq" style="--s:1">Explore career paths</span><span class="seq" style="--s:2">Prepare for interviews</span></div>
-    </div>
-
-    <div class="concierge-copy">
-      <div class="kicker reveal">More than a job search</div>
-      <h2 class="reveal" style="--i:1">A smarter way to navigate your career.</h2>
-      <p class="reveal" style="--i:2">Your career journey deserves more than another search bar. Workvique is being designed to bring job discovery and practical career guidance together in one place.</p>
-      <div class="feature-list">
-        <div class="feature reveal" style="--i:3"><span class="check">✓</span>CV feedback and skill-gap insights</div>
-        <div class="feature reveal" style="--i:4"><span class="check">✓</span>Career direction and job-hunt guidance</div>
-        <div class="feature reveal" style="--i:5"><span class="check">✓</span>Interview practice and preparation</div>
+      <div class="job-tools">
+        <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Job title, skill or company" aria-label="Search jobs"></label>
+        <label class="country-select"><span>Country</span><select id="countrySelect" aria-label="Choose your country"><option value="all">Worldwide</option><option>Pakistan</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>India</option><option>United Arab Emirates</option><option>Australia</option><option>Germany</option><option>France</option><option>Philippines</option><option>Bangladesh</option><option>Nigeria</option><option>South Africa</option></select></label>
+        <label class="type-select"><span>Job type</span><select id="typeSelect" aria-label="Filter by job type"><option value="all">All types</option><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option><option value="internship">Internship</option></select></label>
       </div>
-      <a class="btn btn-ghost reveal" style="--i:6" href="mailto:workviquejobs@gmail.com?subject=Workvique%20Career%20Concierge">Get in touch ↗</a>
-      <p class="demo-note reveal" style="--i:7">The concierge shown here is a visual preview, not a functioning AI assistant yet. AI features require a secure model integration.</p>
-    </div>
-  </div>
-</section>
+      <div class="filter-row" id="quickFilters"><button class="filter-chip active" data-filter="all">All opportunities</button><button class="filter-chip" data-filter="entry">Entry level</button><button class="filter-chip" data-filter="experienced">Experienced</button><button class="filter-chip" data-filter="internship">Internships</button><button class="filter-chip" data-filter="freelance">Freelance</button></div>
+      <div class="jobs-status" id="jobsStatus" role="status">Connecting to the Workvique jobs feed…</div>
+      <div class="job-grid" id="jobGrid"><div class="loading-card"><span class="loader"></span><p>Finding opportunities for you…</p></div></div>
+      <div class="jobs-foot"><span>Listings are sourced from Himalayas. Availability and country eligibility are set by each employer.</span><a href="https://himalayas.app" target="_blank" rel="noopener">About our job source ↗</a></div>
+      <div class="empty-state" id="emptyState" hidden><div class="empty-icon">⌕</div><h3>No matching roles just yet</h3><p>Try another search or switch your location to Worldwide.</p><button class="button button-secondary" id="resetFilters">Reset filters</button></div>
+    </section>
 
-</main>
+    <section class="how-section section-wrap" id="how">
+      <div class="section-heading"><div><div class="eyebrow">A CLEARER WAY FORWARD</div><h2>Your next move,<br><span>made simpler.</span></h2></div><p class="section-side-copy">A more focused way to explore remote work, understand your options and take the next step with confidence.</p></div>
+      <div class="steps-grid"><article class="step-card"><span class="step-number">01</span><div class="step-symbol">⌕</div><h3>Explore globally</h3><p>Search opportunities by role, employment type and location restrictions.</p></article><article class="step-card"><span class="step-number">02</span><div class="step-symbol">↗</div><h3>Find your fit</h3><p>Review each listing’s details and check whether the employer accepts applicants in your country.</p></article><article class="step-card"><span class="step-number">03</span><div class="step-symbol">✳</div><h3>Make your move</h3><p>Apply directly through the employer’s original application link.</p></article></div>
+    </section>
 
-<footer>
-  <div class="wrap footer-inner">
-    <div class="footer-brand">Work<span>vique</span></div>
-    <span>Where work meets opportunity.</span>
-    <a href="mailto:workviquejobs@gmail.com">workviquejobs@gmail.com</a>
-    <span>© <span id="year"></span> Workvique</span>
-  </div>
-</footer>
+    <section class="concierge-section section-wrap" id="concierge">
+      <div class="concierge-panel">
+        <div class="concierge-copy"><div class="eyebrow"><span class="pulse-dot"></span> YOUR CAREER CONCIERGE</div><h2>A little guidance<br>can change <span>everything.</span></h2><p>Not sure where to start? Tell us what kind of work you’re looking for and get a few practical next steps.</p><a class="button button-primary" href="#career-tools">Meet your career guide <span>↗</span></a><small class="disclaimer">Career guidance preview — not an AI-powered service yet.</small></div>
+        <div class="concierge-visual"><div class="portrait-frame"><div class="portrait-glow"></div><div class="portrait-placeholder"><span class="portrait-initial">W</span><span class="portrait-label">YOUR CAREER GUIDE</span></div></div><div class="chat-bubble">Every great career move starts with a conversation.</div><span class="sparkle sparkle-one">✳</span><span class="sparkle sparkle-two">✦</span></div>
+      </div>
+    </section>
 
+    <section class="career-tools section-wrap" id="career-tools">
+      <div class="section-heading"><div><div class="eyebrow">GET CAREER-READY</div><h2>Bring your experience<br><span>into focus.</span></h2></div><p class="section-side-copy">Start with your CV and a clear idea of the role you want. Your document stays in this browser and is not uploaded.</p></div>
+      <div class="tools-grid">
+        <div class="cv-card"><div class="tool-icon">▤</div><div class="tool-kicker">CV WORKSPACE</div><h3>Your experience deserves<br>a better introduction.</h3><p>Choose a CV file to preview its name and get a simple checklist for your remote-work application.</p><label class="upload-button" for="cvFile">Choose your CV <span>＋</span></label><input id="cvFile" type="file" accept=".pdf,.doc,.docx,.txt" hidden><div class="file-result" id="fileResult" aria-live="polite">PDF, DOC, DOCX or TXT · Stored locally in your browser</div></div>
+        <div class="guide-card"><div class="tool-icon">✳</div><div class="tool-kicker">CAREER STARTER</div><h3>What kind of opportunity<br>are you looking for?</h3><p>Pick a direction to get a practical starting point.</p><div class="interest-options"><button data-interest="I am starting my career" class="interest-option">I’m starting my career <span>↗</span></button><button data-interest="I want to change careers" class="interest-option">I want to change careers <span>↗</span></button><button data-interest="I want flexible freelance work" class="interest-option">I want flexible freelance work <span>↗</span></button></div><div class="guide-response" id="guideResponse" aria-live="polite">Choose an option above to see your next step.</div></div>
+      </div>
+    </section>
+
+    <section class="closing-cta section-wrap"><div><div class="eyebrow">YOUR WORLD. YOUR WORK.</div><h2>The right opportunity<br>could be <span>one search away.</span></h2></div><a class="button button-light" href="#jobs">Start exploring <span>↗</span></a></section>
+  </main>
+
+  <footer class="site-footer"><a class="brand" href="#"><span class="brand-mark">W</span><span>work<span class="brand-light">vique</span></span></a><p>Remote work has no borders. Your next chapter starts here.</p><div class="footer-bottom"><span>© <span id="year"></span> Workvique</span><span>Job listings provided by Himalayas. Always verify details with the employer.</span><a href="#top">Back to top ↑</a></div></footer>
+  <script src="app.js"></script>
 </body>
 </html>
