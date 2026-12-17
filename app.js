@@ -1,4 +1,7 @@
+
 "use strict";
+
+/* WORKVIQUE — JOB SEARCH + CV MATCHING */
 
 const JOBS_URL = "jobs.json";
 const PAGE_SIZE = 8;
@@ -7,172 +10,210 @@ const state = {
   jobs: [],
   filtered: [],
   page: 1,
-  category: "all"
+  category: "all",
+  cvText: "",
+  cvSkills: []
 };
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-const searchInput = $("searchInput");
-const countrySelect = $("countrySelect");
-const typeSelect = $("typeSelect");
-const sortSelect = $("sortSelect");
-const jobList = $("jobList");
-const emptyState = $("emptyState");
-const pagination = $("pagination");
+const countries = [
+  "Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda",
+  "Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain",
+  "Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan",
+  "Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria",
+  "Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde",
+  "Central African Republic","Chad","Chile","China","Colombia","Comoros",
+  "Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Democratic Republic of the Congo",
+  "Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt",
+  "El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia",
+  "Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana",
+  "Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti",
+  "Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland",
+  "Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati",
+  "Kosovo","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia",
+  "Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi",
+  "Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania",
+  "Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro",
+  "Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands",
+  "New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia",
+  "Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea",
+  "Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Republic of the Congo",
+  "Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia",
+  "Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe",
+  "Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore",
+  "Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea",
+  "South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland",
+  "Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo",
+  "Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu",
+  "Uganda","Ukraine","United Arab Emirates","United Kingdom","United States",
+  "Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam",
+  "Yemen","Zambia","Zimbabwe"
+];
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
+/* CV skill dictionary */
+const skillDictionary = [
+  "javascript","typescript","python","java","c++","c#","php","ruby","go",
+  "react","angular","vue","node.js","html","css","wordpress","web development",
+  "mobile development","android","ios","flutter","swift","kotlin",
+  "ui design","ux design","figma","graphic design","photoshop","illustrator",
+  "canva","video editing","capcut","premiere pro","after effects",
+  "digital marketing","seo","sem","social media marketing","content marketing",
+  "email marketing","google ads","facebook ads","copywriting","content writing",
+  "technical writing","blog writing","data analysis","data analytics",
+  "excel","power bi","tableau","sql","machine learning","artificial intelligence",
+  "deep learning","data science","statistics","accounting","bookkeeping",
+  "financial analysis","customer service","customer support","sales",
+  "lead generation","business development","project management",
+  "product management","team management","human resources","recruitment",
+  "virtual assistant","administration","communication","research",
+  "quality assurance","software testing","manual testing","automation testing",
+  "cybersecurity","networking","cloud computing","aws","azure","docker",
+  "kubernetes","linux","git","github","figma","shopify","ecommerce",
+  "operations","logistics","supply chain","teaching","tutoring",
+  "translation","proofreading","data entry","microsoft office",
+  "problem solving","time management","salesforce","crm"
+];
 
-function cleanText(value) {
-  return String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-}
+const $safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[ch]));
+
+const cleanText = value =>
+  String(value ?? "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+
+const norm = value =>
+  String(value ?? "").toLowerCase().trim().replace(/&/g,"and");
 
 function companyInitials(name) {
-  const words = String(name || "Company").trim().split(/\s+/).filter(Boolean);
-  return words.slice(0, 2).map(word => word[0]).join("").toUpperCase();
+  return String(name || "Company").trim().split(/\s+/)
+    .filter(Boolean).slice(0,2).map(x => x[0]).join("").toUpperCase();
 }
 
 function logoHTML(job, large = false) {
-  const name = escapeHTML(job.companyName || "Company");
+  const name = $safe(job.companyName || "Company");
   const logo = String(job.companyLogo || "").trim();
 
   if (logo && /^https:\/\/[^ ]+$/i.test(logo)) {
     return `<div class="company-logo${large ? " large-logo" : ""}">
-      <img src="${escapeHTML(logo)}" alt="${name} logo" loading="lazy"
-        onerror="this.parentElement.textContent='${escapeHTML(companyInitials(job.companyName))}'">
+      <img src="${$safe(logo)}" alt="${name} logo" loading="lazy"
+      onerror="this.parentElement.textContent='${$safe(companyInitials(job.companyName))}'">
     </div>`;
   }
 
-  return `<div class="company-logo${large ? " large-logo" : ""}" aria-label="${name}">
-    ${escapeHTML(companyInitials(job.companyName))}
-  </div>`;
+  return `<div class="company-logo${large ? " large-logo" : ""}">${$safe(companyInitials(job.companyName))}</div>`;
 }
 
 function formatSalary(job) {
   const min = Number(job.minSalary);
   const max = Number(job.maxSalary);
+
+  if ((!min || min <= 0) && (!max || max <= 0)) return "Salary not specified";
+
   const currency = String(job.currency || "USD").toUpperCase();
-  const period = String(job.salaryPeriod || "year").toLowerCase();
+  const fmt = new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
+  const amount = min > 0 && max > 0
+    ? `${fmt.format(min)} – ${fmt.format(max)}`
+    : fmt.format(min > 0 ? min : max);
 
-  if ((!Number.isFinite(min) || min <= 0) && (!Number.isFinite(max) || max <= 0)) {
-    return "Salary not specified";
-  }
+  const period = norm(job.salaryPeriod);
+  let suffix = "";
+  if (period.includes("year") || period.includes("annual")) suffix = " / year";
+  else if (period.includes("month")) suffix = " / month";
+  else if (period.includes("hour")) suffix = " / hour";
+  else if (period.includes("week")) suffix = " / week";
 
-  const formatter = new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 0
-  });
-
-  let amount = "";
-  if (min > 0 && max > 0) {
-    amount = `${formatter.format(min)} – ${formatter.format(max)}`;
-  } else {
-    amount = formatter.format(min > 0 ? min : max);
-  }
-
-  let periodText = "";
-  if (period.includes("annual") || period.includes("year")) periodText = "/ year";
-  else if (period.includes("month")) periodText = "/ month";
-  else if (period.includes("hour")) periodText = "/ hour";
-  else if (period.includes("week")) periodText = "/ week";
-
-  return `${currency} ${amount}${periodText}`;
+  return `${currency} ${amount}${suffix}`;
 }
 
-function formatDate(timestamp) {
-  const number = Number(timestamp);
-  if (!Number.isFinite(number) || number <= 0) return "Recently listed";
-
-  const date = new Date(number * 1000);
-  if (Number.isNaN(date.getTime())) return "Recently listed";
-
-  return date.toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric"
-  });
+function formatDate(value) {
+  const n = Number(value);
+  if (!n) return "Recently listed";
+  const d = new Date(n * 1000);
+  return Number.isNaN(d.getTime()) ? "Recently listed" :
+    d.toLocaleDateString("en-US",{day:"numeric",month:"short",year:"numeric"});
 }
 
 function getLocations(job) {
-  const locations = Array.isArray(job.locationRestrictions)
-    ? job.locationRestrictions.filter(Boolean)
-    : [];
-
-  return locations.length ? locations.join(", ") : "Worldwide / location flexible";
+  const list = Array.isArray(job.locationRestrictions)
+    ? job.locationRestrictions.filter(Boolean) : [];
+  return list.length ? list.join(", ") : "Worldwide / location flexible";
 }
 
 function getSeniority(job) {
-  if (Array.isArray(job.seniority)) return job.seniority.join(", ");
-  return String(job.seniority || "Not specified");
+  return Array.isArray(job.seniority)
+    ? job.seniority.join(", ")
+    : String(job.seniority || "Not specified");
 }
 
 function getExcerpt(job) {
-  const text = cleanText(job.excerpt || job.description || "");
-  if (!text) return "Open the job details to learn more about this opportunity.";
-  return text.length > 165 ? text.slice(0, 162) + "..." : text;
-}
-
-function normalized(value) {
-  return String(value || "").toLowerCase().trim();
+  const value = cleanText(job.excerpt || job.description || "");
+  return value ? (value.length > 165 ? value.slice(0,162) + "..." : value)
+    : "Open the job details to learn more about this opportunity.";
 }
 
 function isInternship(job) {
-  return normalized(job.employmentType).includes("intern") ||
-    normalized(getSeniority(job)).includes("intern");
+  return norm(job.employmentType).includes("intern") ||
+    norm(getSeniority(job)).includes("intern");
 }
 
 function isFreelance(job) {
-  const type = normalized(job.employmentType);
-  return type.includes("freelance") || type.includes("self-employed");
+  return norm(job.employmentType).includes("freelance") ||
+    norm(job.employmentType).includes("self-employed");
 }
 
 function isEntry(job) {
-  const seniority = normalized(getSeniority(job));
-  const title = normalized(job.title);
-  return seniority.includes("entry") ||
-    seniority.includes("junior") ||
-    seniority.includes("associate") ||
-    title.includes("entry level") ||
-    title.includes("junior ");
+  const s = norm(getSeniority(job));
+  const t = norm(job.title);
+  return ["entry","junior","associate"].some(x => s.includes(x)) ||
+    t.includes("entry level") || t.includes("junior ");
 }
 
 function isExperienced(job) {
-  const seniority = normalized(getSeniority(job));
-  return seniority.includes("senior") ||
-    seniority.includes("lead") ||
-    seniority.includes("manager") ||
-    seniority.includes("director") ||
-    seniority.includes("executive") ||
-    seniority.includes("mid") ||
-    seniority.includes("experienced");
+  const s = norm(getSeniority(job));
+  return ["senior","lead","manager","director","executive","mid","experienced"]
+    .some(x => s.includes(x));
 }
 
-function matchesCategory(job, category) {
-  if (category === "all") return true;
-  if (category === "entry") return isEntry(job);
-  if (category === "experienced") return isExperienced(job);
-  if (category === "internship") return isInternship(job);
-  if (category === "freelance") return isFreelance(job);
-  return true;
+/* Country matching */
+const countryAliases = {
+  "united states of america":"united states",
+  "usa":"united states",
+  "us":"united states",
+  "uk":"united kingdom",
+  "great britain":"united kingdom",
+  "uae":"united arab emirates",
+  "south korea":"south korea",
+  "czechia":"czech republic",
+  "the netherlands":"netherlands",
+  "viet nam":"vietnam",
+  "russian federation":"russia",
+  "turkiye":"turkey"
+};
+
+function countryKey(value) {
+  const v = norm(value);
+  return countryAliases[v] || v;
 }
 
-function matchesCountry(job, selectedCountry) {
-  if (!selectedCountry) return true;
-
+function matchesCountry(job, selected) {
+  if (!selected) return true;
   const restrictions = Array.isArray(job.locationRestrictions)
-    ? job.locationRestrictions.map(normalized)
-    : [];
+    ? job.locationRestrictions : [];
 
-  // An empty restriction list means the listing has no country restriction.
+  // Empty restrictions mean no specific country restriction was supplied.
   if (!restrictions.length) return true;
 
-  return restrictions.includes(normalized(selectedCountry));
+  return restrictions.some(country => countryKey(country) === countryKey(selected));
+}
+
+function isCategoryMatch(job) {
+  if (state.category === "all") return true;
+  if (state.category === "entry") return isEntry(job);
+  if (state.category === "experienced") return isExperienced(job);
+  if (state.category === "internship") return isInternship(job);
+  if (state.category === "freelance") return isFreelance(job);
+  return true;
 }
 
 function safeApplyURL(value) {
@@ -184,113 +225,99 @@ function safeApplyURL(value) {
 }
 
 function sanitizeDescription(html) {
-  if (!html) return "<p>No detailed description was supplied for this listing.</p>";
+  if (!html) return "<p>No detailed description was supplied.</p>";
 
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(String(html), "text/html");
-
-  doc.querySelectorAll("script,style,iframe,object,embed,form,button,svg,video,audio").forEach(el => el.remove());
+  const doc = new DOMParser().parseFromString(String(html),"text/html");
+  doc.querySelectorAll("script,style,iframe,object,embed,form,button,svg,video,audio")
+    .forEach(el => el.remove());
 
   doc.body.querySelectorAll("*").forEach(el => {
     [...el.attributes].forEach(attr => {
       const name = attr.name.toLowerCase();
-      const value = attr.value.trim().toLowerCase();
-
+      const val = attr.value.trim().toLowerCase();
       if (name.startsWith("on") || name === "style" || name === "srcdoc") {
         el.removeAttribute(attr.name);
       }
-
       if ((name === "href" || name === "src") &&
-          (value.startsWith("javascript:") || value.startsWith("data:"))) {
+          (val.startsWith("javascript:") || val.startsWith("data:"))) {
         el.removeAttribute(attr.name);
       }
     });
 
     if (el.tagName === "A") {
       const href = el.getAttribute("href") || "";
-      if (href.startsWith("http://") || href.startsWith("https://")) {
-        el.setAttribute("target", "_blank");
-        el.setAttribute("rel", "noopener noreferrer");
+      if (/^https?:\/\//i.test(href)) {
+        el.setAttribute("target","_blank");
+        el.setAttribute("rel","noopener noreferrer");
       } else {
         el.removeAttribute("href");
       }
     }
   });
 
-  return doc.body.innerHTML || "<p>No detailed description was supplied for this listing.</p>";
+  return doc.body.innerHTML || "<p>No detailed description was supplied.</p>";
 }
 
+/* Job cards */
 function createJobCard(job, index) {
   const salary = formatSalary(job);
-  const salaryKnown = salary !== "Salary not specified";
+  const apply = safeApplyURL(job.applicationLink);
   const employment = job.employmentType || "Remote";
-  const seniority = getSeniority(job);
   const location = getLocations(job);
-  const badgeType = isInternship(job) ? "Internship" : employment;
+  const badge = isInternship(job) ? "Internship" : employment;
 
   return `
     <article class="job-card">
       <div class="job-card-top">
         ${logoHTML(job)}
         <div class="job-heading">
-          <h3>${escapeHTML(job.title || "Remote opportunity")}</h3>
-          <div class="company-name">${escapeHTML(job.companyName || "Company")}</div>
+          <h3>${$safe(job.title || "Remote opportunity")}</h3>
+          <div class="company-name">${$safe(job.companyName || "Company")}</div>
         </div>
       </div>
-
       <div class="job-badges">
-        <span class="job-badge blue">${escapeHTML(badgeType)}</span>
-        <span class="job-badge">${escapeHTML(seniority)}</span>
-        <span class="job-badge">${escapeHTML(location.length > 48 ? location.slice(0, 45) + "..." : location)}</span>
+        <span class="job-badge blue">${$safe(badge)}</span>
+        <span class="job-badge">${$safe(getSeniority(job))}</span>
+        <span class="job-badge">${$safe(location.length > 48 ? location.slice(0,45)+"..." : location)}</span>
       </div>
-
-      <p class="job-excerpt">${escapeHTML(getExcerpt(job))}</p>
-
+      <p class="job-excerpt">${$safe(getExcerpt(job))}</p>
       <div class="job-card-bottom">
-        <div class="salary-text${salaryKnown ? "" : " muted"}">${escapeHTML(salary)}</div>
+        <div class="salary-text${salary === "Salary not specified" ? " muted" : ""}">${$safe(salary)}</div>
         <div class="job-actions">
           <button class="details-button" type="button" data-details="${index}">Details</button>
-          ${safeApplyURL(job.applicationLink)
-            ? `<a class="apply-button" href="${escapeHTML(safeApplyURL(job.applicationLink))}" target="_blank" rel="noopener noreferrer">Apply ↗</a>`
-            : `<button class="apply-button" type="button" disabled title="Application link unavailable">Apply</button>`}
+          ${apply
+            ? `<a class="apply-button" href="${$safe(apply)}" target="_blank" rel="noopener noreferrer">Apply ↗</a>`
+            : `<button class="apply-button" type="button" disabled>Apply</button>`}
         </div>
       </div>
     </article>`;
 }
 
+/* Search and filtering */
 function applyFilters() {
-  const query = normalized(searchInput.value);
-  const country = countrySelect.value;
-  const type = normalized(typeSelect.value);
+  const query = norm($("searchInput").value);
+  const country = $("countrySelect").value;
+  const type = norm($("typeSelect").value);
 
   let list = state.jobs.filter(job => {
-    const searchable = [
-      job.title,
-      job.companyName,
-      job.excerpt,
-      cleanText(job.description),
-      ...(Array.isArray(job.categories) ? job.categories : []),
-      ...(Array.isArray(job.parentCategories) ? job.parentCategories : [])
-    ].join(" ").toLowerCase();
+    const searchable = norm([
+      job.title,job.companyName,job.excerpt,cleanText(job.description),
+      ...(job.categories || []),...(job.parentCategories || [])
+    ].join(" "));
 
-    const queryMatch = !query || searchable.includes(query);
-    const countryMatch = matchesCountry(job, country);
-    const typeMatch = !type || normalized(job.employmentType).includes(type);
-    const categoryMatch = matchesCategory(job, state.category);
-
-    return queryMatch && countryMatch && typeMatch && categoryMatch;
+    return (!query || searchable.includes(query)) &&
+      matchesCountry(job,country) &&
+      (!type || norm(job.employmentType).includes(type)) &&
+      isCategoryMatch(job);
   });
 
-  if (sortSelect.value === "salary") {
-    list.sort((a, b) => {
-      const salaryA = Number(a.maxSalary || a.minSalary || 0);
-      const salaryB = Number(b.maxSalary || b.minSalary || 0);
-      return salaryB - salaryA;
-    });
-  } else if (sortSelect.value === "company") {
-    list.sort((a, b) => String(a.companyName || "").localeCompare(String(b.companyName || "")));
+  if ($("sortSelect").value === "salary") {
+    list.sort((a,b) => Number(b.maxSalary || b.minSalary || 0) -
+      Number(a.maxSalary || a.minSalary || 0));
+  } else if ($("sortSelect").value === "company") {
+    list.sort((a,b) => String(a.companyName || "").localeCompare(String(b.companyName || "")));
   } else {
-    list.sort((a, b) => Number(b.pubDate || 0) - Number(a.pubDate || 0));
+    list.sort((a,b) => Number(b.pubDate || 0) - Number(a.pubDate || 0));
   }
 
   state.filtered = list;
@@ -300,154 +327,150 @@ function applyFilters() {
 
 function renderJobs() {
   const total = state.filtered.length;
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  state.page = Math.min(state.page, pages);
+  const pages = Math.max(1,Math.ceil(total / PAGE_SIZE));
+  state.page = Math.min(state.page,pages);
 
   const start = (state.page - 1) * PAGE_SIZE;
-  const visible = state.filtered.slice(start, start + PAGE_SIZE);
+  const visible = state.filtered.slice(start,start + PAGE_SIZE);
 
   $("totalJobs").textContent = total.toLocaleString();
   $("heroJobCount").textContent = `${state.jobs.length.toLocaleString()}+`;
   $("resultsText").textContent = total
-    ? `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, total)} of ${total} opportunities`
+    ? `Showing ${start+1}–${Math.min(start+PAGE_SIZE,total)} of ${total} opportunities`
     : "No matching opportunities found";
   $("pageText").textContent = total ? `Page ${state.page} of ${pages}` : "";
 
-  jobList.innerHTML = visible.map((job, i) => createJobCard(job, start + i)).join("");
-  emptyState.hidden = total !== 0;
-  jobList.hidden = total === 0;
-
+  $("jobList").innerHTML = visible.map((job,i) => createJobCard(job,start+i)).join("");
+  $("emptyState").hidden = total !== 0;
+  $("jobList").hidden = total === 0;
   renderPagination(pages);
 }
 
 function renderPagination(pages) {
+  const holder = $("pagination");
   if (!state.filtered.length) {
-    pagination.innerHTML = "";
+    holder.innerHTML = "";
     return;
   }
 
-  let html = `<button class="page-button" data-page="${state.page - 1}" ${state.page === 1 ? "disabled" : ""}>‹</button>`;
-
-  const first = Math.max(1, state.page - 2);
-  const last = Math.min(pages, state.page + 2);
+  let html = `<button class="page-button" data-page="${state.page-1}" ${state.page===1?"disabled":""}>‹</button>`;
+  const first = Math.max(1,state.page-2);
+  const last = Math.min(pages,state.page+2);
 
   if (first > 1) {
     html += `<button class="page-button" data-page="1">1</button>`;
-    if (first > 2) html += `<span class="page-button" disabled>…</span>`;
+    if (first > 2) html += `<span class="page-button">…</span>`;
   }
 
-  for (let page = first; page <= last; page++) {
-    html += `<button class="page-button${page === state.page ? " active" : ""}" data-page="${page}">${page}</button>`;
+  for (let p=first;p<=last;p++) {
+    html += `<button class="page-button${p===state.page?" active":""}" data-page="${p}">${p}</button>`;
   }
 
   if (last < pages) {
-    if (last < pages - 1) html += `<span class="page-button" disabled>…</span>`;
+    if (last < pages-1) html += `<span class="page-button">…</span>`;
     html += `<button class="page-button" data-page="${pages}">${pages}</button>`;
   }
 
-  html += `<button class="page-button" data-page="${state.page + 1}" ${state.page === pages ? "disabled" : ""}>›</button>`;
-  pagination.innerHTML = html;
+  html += `<button class="page-button" data-page="${state.page+1}" ${state.page===pages?"disabled":""}>›</button>`;
+  holder.innerHTML = html;
 }
 
 function openJobDetails(index) {
   const job = state.filtered[index];
   if (!job) return;
 
-  const applyURL = safeApplyURL(job.applicationLink);
-  const locations = getLocations(job);
-  const categories = Array.isArray(job.categories) ? job.categories.slice(0, 5) : [];
+  const apply = safeApplyURL(job.applicationLink);
+  const cats = Array.isArray(job.categories) ? job.categories.slice(0,6) : [];
 
   $("jobModalContent").innerHTML = `
     <div class="modal-job-header">
-      ${logoHTML(job, true)}
+      ${logoHTML(job,true)}
       <div>
-        <h2 id="modalTitle">${escapeHTML(job.title || "Remote opportunity")}</h2>
-        <div class="modal-company">${escapeHTML(job.companyName || "Company")}</div>
+        <h2 id="modalTitle">${$safe(job.title || "Remote opportunity")}</h2>
+        <div class="modal-company">${$safe(job.companyName || "Company")}</div>
       </div>
     </div>
-
     <div class="modal-meta">
-      <span>${escapeHTML(job.employmentType || "Remote")}</span>
-      <span>${escapeHTML(getSeniority(job))}</span>
-      <span>Posted ${escapeHTML(formatDate(job.pubDate))}</span>
+      <span>${$safe(job.employmentType || "Remote")}</span>
+      <span>${$safe(getSeniority(job))}</span>
+      <span>Posted ${$safe(formatDate(job.pubDate))}</span>
     </div>
-
-    <div class="modal-salary">${escapeHTML(formatSalary(job))}</div>
-
+    <div class="modal-salary">${$safe(formatSalary(job))}</div>
     <h3 class="modal-section-title">Location eligibility</h3>
-    <p class="job-description">${escapeHTML(locations)}</p>
-
+    <p class="job-description">${$safe(getLocations(job))}</p>
     <h3 class="modal-section-title">About this opportunity</h3>
     <div class="job-description">${sanitizeDescription(job.description || job.excerpt || "")}</div>
-
-    ${categories.length ? `<h3 class="modal-section-title">Categories</h3><p class="job-description">${categories.map(escapeHTML).join(" · ")}</p>` : ""}
-
-    ${applyURL
-      ? `<a class="button button-primary modal-apply" href="${escapeHTML(applyURL)}" target="_blank" rel="noopener noreferrer">Continue to employer application ↗</a>`
-      : `<p class="job-description">An application link is not available for this listing.</p>`}
+    ${cats.length ? `<h3 class="modal-section-title">Categories</h3><p>${cats.map($safe).join(" · ")}</p>` : ""}
+    ${apply
+      ? `<a class="button button-primary modal-apply" href="${$safe(apply)}" target="_blank" rel="noopener noreferrer">Continue to original listing ↗</a>`
+      : `<p>Application link is not available for this listing.</p>`}
   `;
 
-  $("jobModal").classList.add("open");
-  $("jobModal").setAttribute("aria-hidden", "false");
+  openModal("jobModal");
+}
+
+function openModal(id) {
+  $(id).classList.add("open");
+  $(id).setAttribute("aria-hidden","false");
   document.body.style.overflow = "hidden";
 }
 
 function closeModal(id) {
-  const modal = $(id);
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden", "true");
-
-  if (!$("jobModal").classList.contains("open") && !$("toolModal").classList.contains("open")) {
+  $(id).classList.remove("open");
+  $(id).setAttribute("aria-hidden","true");
+  if (!$("jobModal").classList.contains("open") &&
+      !$("toolModal").classList.contains("open")) {
     document.body.style.overflow = "";
   }
 }
 
 function resetFilters() {
-  searchInput.value = "";
-  countrySelect.value = "";
-  typeSelect.value = "";
-  sortSelect.value = "newest";
+  $("searchInput").value = "";
+  $("countrySelect").value = "";
+  $("typeSelect").value = "";
+  $("sortSelect").value = "newest";
   state.category = "all";
 
   document.querySelectorAll(".filter-chip").forEach(button => {
-    button.classList.toggle("active", button.dataset.category === "all");
+    button.classList.toggle("active",button.dataset.category === "all");
   });
 
   applyFilters();
 }
 
+/* Career guides */
 const careerGuides = {
   cv: {
-    title: "Improve your CV",
-    intro: "A clear CV makes it easier for employers to understand your strengths.",
-    items: [
-      "Keep your CV easy to scan, ideally one or two pages.",
-      "Add a short professional summary tailored to the role.",
-      "Show achievements and results, not only daily responsibilities.",
-      "Include relevant skills, tools and work experience.",
+    title:"Improve your CV",
+    intro:"Make your experience easy for employers to understand.",
+    items:[
+      "Keep your CV clear and easy to scan, ideally one or two pages.",
+      "Add a short professional summary for the role.",
+      "Show achievements and results, not only responsibilities.",
+      "Include relevant skills, software and tools.",
       "Check spelling, dates and contact details before applying."
     ]
   },
   interview: {
-    title: "Prepare for interviews",
-    intro: "A little preparation can help you communicate with confidence.",
-    items: [
+    title:"Interview preparation",
+    intro:"Prepare examples that show how you work and solve problems.",
+    items:[
       "Read the job description and research the company.",
-      "Prepare examples of problems you solved at work.",
-      "Test your internet, camera, microphone and quiet workspace.",
-      "Prepare thoughtful questions about the role and team.",
-      "Send a short thank-you message after the interview."
+      "Prepare examples of challenges you solved.",
+      "Test your internet, camera and microphone.",
+      "Prepare questions about the team and role.",
+      "Be ready to discuss working across time zones."
     ]
   },
   remote: {
-    title: "Remote work checklist",
-    intro: "Remote employers often look for people who can work independently and communicate clearly.",
-    items: [
-      "Set up a reliable internet connection and a quiet workspace.",
-      "Be comfortable using video calls and team communication tools.",
-      "Plan your workday and communicate progress clearly.",
-      "Check the employer's time-zone and country requirements.",
-      "Keep your CV and professional profiles up to date."
+    title:"Remote work checklist",
+    intro:"Show employers that you can work independently.",
+    items:[
+      "Arrange a reliable internet connection and quiet workspace.",
+      "Be comfortable with video calls and team communication tools.",
+      "Plan your workday and share progress clearly.",
+      "Check country and time-zone requirements before applying.",
+      "Keep your CV and professional profiles updated."
     ]
   }
 };
@@ -457,142 +480,289 @@ function openCareerGuide(key) {
   if (!guide) return;
 
   $("toolModalContent").innerHTML = `
-    <h2 id="toolModalTitle">${escapeHTML(guide.title)}</h2>
-    <p>${escapeHTML(guide.intro)}</p>
-    <ul>${guide.items.map(item => `<li>${escapeHTML(item)}</li>`).join("")}</ul>
+    <h2 id="toolModalTitle">${$safe(guide.title)}</h2>
+    <p>${$safe(guide.intro)}</p>
+    <ul>${guide.items.map(item => `<li>${$safe(item)}</li>`).join("")}</ul>
   `;
-
-  $("toolModal").classList.add("open");
-  $("toolModal").setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
+  openModal("toolModal");
 }
 
-async function loadJobs() {
+/* Country selector */
+function populateCountries() {
+  const select = $("countrySelect");
+  select.innerHTML = `<option value="">All countries</option>` +
+    countries.map(c => `<option value="${$safe(c)}">${$safe(c)}</option>`).join("");
+}
+
+/* CV reading and local matching */
+function extractSkills(text) {
+  const source = norm(text);
+  return skillDictionary.filter(skill => {
+    const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    return new RegExp(`(^|[^a-z0-9+#])${escaped}([^a-z0-9+#]|$)`,"i").test(source);
+  });
+}
+
+async function readPDF(file) {
+  if (!window.pdfjsLib) throw new Error("PDF reader could not load. Check your internet connection and try again.");
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  const bytes = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({data:bytes}).promise;
+  let fullText = "";
+
+  for (let pageNo=1; pageNo<=pdf.numPages; pageNo++) {
+    const page = await pdf.getPage(pageNo);
+    const content = await page.getTextContent();
+    fullText += content.items.map(item => item.str).join(" ") + "\n";
+  }
+  return fullText;
+}
+
+async function readDOCX(file) {
+  if (!window.mammoth) throw new Error("DOCX reader could not load. Check your internet connection and try again.");
+
+  const result = await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+  return result.value || "";
+}
+
+function jobMatchScore(job, skills) {
+  if (!skills.length) return 0;
+
+  const text = norm([
+    job.title,job.companyName,job.excerpt,cleanText(job.description),
+    ...(job.categories || []),...(job.parentCategories || [])
+  ].join(" "));
+
+  let matches = 0;
+  skills.forEach(skill => {
+    const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    if (new RegExp(`(^|[^a-z0-9+#])${escaped}([^a-z0-9+#]|$)`,"i").test(text)) {
+      matches++;
+    }
+  });
+
+  return Math.round((matches / skills.length) * 100);
+}
+
+function showCVMatches(skills) {
+  const results = state.jobs.map(job => ({
+    job,
+    score:jobMatchScore(job,skills)
+  })).filter(item => item.score > 0)
+    .sort((a,b) => b.score-a.score)
+    .slice(0,8);
+
+  const box = $("cvResults");
+  box.hidden = false;
+
+  if (!results.length) {
+    box.innerHTML = `<p>No close matches found in the current job feed. Try a CV with more skills or browse all jobs below.</p>`;
+    return;
+  }
+
+  box.innerHTML = `
+    <h4>Suggested jobs based on your CV</h4>
+    <p>${results.length} relevant opportunities found in the current listings.</p>
+    <div class="cv-match-list">
+      ${results.map(item => {
+        const index = state.filtered.indexOf(item.job);
+        const originalIndex = state.jobs.indexOf(item.job);
+        return `<div class="cv-match-item">
+          <strong>${$safe(item.job.title)}</strong>
+          <span>${$safe(item.job.companyName)} · ${item.score}% skill overlap</span>
+          <button type="button" class="cv-view-job" data-cv-job="${originalIndex}">View opportunity →</button>
+        </div>`;
+      }).join("")}
+    </div>
+  `;
+}
+
+async function handleCVUpload(file) {
+  const feedback = $("cvFeedback");
+  const results = $("cvResults");
+
+  results.hidden = true;
+  state.cvText = "";
+  state.cvSkills = [];
+
+  if (!file) return;
+
+  const extension = file.name.split(".").pop().toLowerCase();
+  if (!["pdf","docx"].includes(extension)) {
+    feedback.textContent = "Please choose a PDF or DOCX file.";
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    feedback.textContent = "Please choose a CV smaller than 10 MB.";
+    return;
+  }
+
+  feedback.textContent = "Reading your CV on this device...";
+
   try {
-    const response = await fetch(`${JOBS_URL}?v=${Date.now()}`, { cache: "no-store" });
+    const text = extension === "pdf" ? await readPDF(file) : await readDOCX(file);
+    if (!text.trim()) throw new Error("No readable text found. If this is a scanned image CV, try a text-based PDF.");
+
+    state.cvText = text;
+    state.cvSkills = extractSkills(text);
+
+    if (!state.cvSkills.length) {
+      feedback.textContent = "CV read successfully, but no skills from our matching list were detected. Try adding clear skill names to your CV.";
+      results.hidden = false;
+      results.innerHTML = "<p>We could not identify matching skills. You can still search all available jobs below.</p>";
+      return;
+    }
+
+    feedback.textContent = `CV analysed in your browser. Found ${state.cvSkills.length} skills: ${state.cvSkills.slice(0,12).join(", ")}${state.cvSkills.length > 12 ? "..." : ""}`;
+    showCVMatches(state.cvSkills);
+  } catch (error) {
+    console.error("CV reading error:",error);
+    feedback.textContent = error.message || "Could not read this CV. Please try another file.";
+  }
+}
+
+/* Load jobs */
+async function loadJobs() {
+  const list = $("jobList");
+  list.innerHTML = `<div class="loading-card">Loading opportunities...</div>`;
+  list.hidden = false;
+
+  try {
+    const response = await fetch(`${JOBS_URL}?v=${Date.now()}`,{cache:"no-store"});
     if (!response.ok) throw new Error(`Job feed returned ${response.status}`);
 
     const data = await response.json();
-    if (!data || !Array.isArray(data.jobs)) throw new Error("Job feed format is not valid");
+    if (!data || !Array.isArray(data.jobs)) throw new Error("Job feed format is not valid.");
 
     state.jobs = data.jobs.filter(job => job && typeof job === "object");
     state.filtered = [...state.jobs];
 
-    $("resultsText").textContent = "Job feed connected";
+    $("resultsText").textContent = `Connected · ${state.jobs.length} listings loaded`;
     applyFilters();
   } catch (error) {
-    console.error("Workvique job feed error:", error);
+    console.error("Workvique job feed error:",error);
     $("totalJobs").textContent = "0";
     $("heroJobCount").textContent = "0";
-    jobList.hidden = true;
-    emptyState.hidden = false;
-    emptyState.innerHTML = `
+    list.hidden = true;
+    $("emptyState").hidden = false;
+    $("emptyState").innerHTML = `
       <div class="empty-icon">!</div>
       <h3>We couldn't load the job feed</h3>
-      <p>Please refresh the page in a moment. If the issue continues, contact workviquejobs@gmail.com.</p>
+      <p>Please refresh the page. If the issue continues, contact workviquejobs@gmail.com.</p>
       <button class="button button-primary" id="retryJobs">Try again</button>
     `;
     $("resultsText").textContent = "Job feed unavailable";
-    $("retryJobs").addEventListener("click", loadJobs);
+    $("retryJobs").addEventListener("click",loadJobs);
   }
 }
 
-/* Search and filters */
-searchInput.addEventListener("input", applyFilters);
-countrySelect.addEventListener("change", applyFilters);
-typeSelect.addEventListener("change", applyFilters);
-sortSelect.addEventListener("change", applyFilters);
+/* All controls */
+function init() {
+  populateCountries();
+  $("year").textContent = new Date().getFullYear();
 
-$("categoryFilters").addEventListener("click", event => {
-  const button = event.target.closest("[data-category]");
-  if (!button) return;
+  $("searchInput").addEventListener("input",applyFilters);
+  $("countrySelect").addEventListener("change",applyFilters);
+  $("typeSelect").addEventListener("change",applyFilters);
+  $("sortSelect").addEventListener("change",applyFilters);
 
-  state.category = button.dataset.category;
-  document.querySelectorAll(".filter-chip").forEach(chip => {
-    chip.classList.toggle("active", chip === button);
+  $("categoryFilters").addEventListener("click",event => {
+    const button = event.target.closest("[data-category]");
+    if (!button) return;
+
+    state.category = button.dataset.category;
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+      chip.classList.toggle("active",chip === button);
+    });
+    applyFilters();
   });
-  applyFilters();
-});
 
-$("resetFilters").addEventListener("click", resetFilters);
-$("emptyReset").addEventListener("click", resetFilters);
+  $("resetFilters").addEventListener("click",resetFilters);
+  $("emptyReset").addEventListener("click",resetFilters);
 
-jobList.addEventListener("click", event => {
-  const button = event.target.closest("[data-details]");
-  if (!button) return;
-  openJobDetails(Number(button.dataset.details));
-});
-
-pagination.addEventListener("click", event => {
-  const button = event.target.closest("[data-page]");
-  if (!button || button.disabled) return;
-
-  const page = Number(button.dataset.page);
-  if (!Number.isFinite(page) || page < 1) return;
-
-  state.page = page;
-  renderJobs();
-  $("jobs").scrollIntoView({ behavior: "smooth", block: "start" });
-});
-
-/* Mobile navigation */
-$("menuToggle").addEventListener("click", () => {
-  const nav = $("mainNav");
-  const isOpen = nav.classList.toggle("open");
-  $("menuToggle").setAttribute("aria-expanded", String(isOpen));
-});
-
-$("mainNav").addEventListener("click", event => {
-  if (event.target.closest("a")) {
-    $("mainNav").classList.remove("open");
-    $("menuToggle").setAttribute("aria-expanded", "false");
-  }
-});
-
-/* Modals */
-$("closeJobModal").addEventListener("click", () => closeModal("jobModal"));
-$("closeToolModal").addEventListener("click", () => closeModal("toolModal"));
-
-["jobModal", "toolModal"].forEach(id => {
-  $(id).addEventListener("click", event => {
-    if (event.target === $(id)) closeModal(id);
+  $("jobList").addEventListener("click",event => {
+    const button = event.target.closest("[data-details]");
+    if (button) openJobDetails(Number(button.dataset.details));
   });
-});
 
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    closeModal("jobModal");
-    closeModal("toolModal");
-  }
-});
+  $("pagination").addEventListener("click",event => {
+    const button = event.target.closest("[data-page]");
+    if (!button || button.disabled) return;
+    const page = Number(button.dataset.page);
+    if (!Number.isFinite(page)) return;
+    state.page = Math.max(1,Math.min(page,Math.ceil(state.filtered.length/PAGE_SIZE)));
+    renderJobs();
+    $("jobs").scrollIntoView({behavior:"smooth",block:"start"});
+  });
 
-/* Career tools */
-document.querySelectorAll("[data-tool]").forEach(button => {
-  button.addEventListener("click", () => openCareerGuide(button.dataset.tool));
-});
+  $("closeJobModal").addEventListener("click",() => closeModal("jobModal"));
+  $("closeToolModal").addEventListener("click",() => closeModal("toolModal"));
 
-/* CV picker: local file information only, no upload or AI analysis */
-$("cvInput").addEventListener("change", event => {
-  const file = event.target.files && event.target.files[0];
-  if (!file) {
-    $("cvFeedback").textContent = "No file selected.";
-    return;
-  }
+  ["jobModal","toolModal"].forEach(id => {
+    $(id).addEventListener("click",event => {
+      if (event.target === $(id)) closeModal(id);
+    });
+  });
 
-  const allowed = /\.(pdf|doc|docx)$/i.test(file.name);
-  if (!allowed) {
-    $("cvFeedback").textContent = "Please choose a PDF, DOC or DOCX file.";
-    event.target.value = "";
-    return;
-  }
+  document.addEventListener("keydown",event => {
+    if (event.key === "Escape") {
+      closeModal("jobModal");
+      closeModal("toolModal");
+    }
+  });
 
-  const size = file.size < 1024 * 1024
-    ? `${Math.max(1, Math.round(file.size / 1024))} KB`
-    : `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+  document.querySelectorAll("[data-tool]").forEach(button => {
+    button.addEventListener("click",() => openCareerGuide(button.dataset.tool));
+  });
 
-  $("cvFeedback").textContent = `Selected: ${file.name} (${size}). Your file stays on this device. Use the CV checklist above to review it.`;
-});
+  $("cvInput").addEventListener("change",event => {
+    handleCVUpload(event.target.files[0]);
+  });
 
-$("year").textContent = new Date().getFullYear();
+  $("cvResults").addEventListener("click",event => {
+    const button = event.target.closest("[data-cv-job]");
+    if (!button) return;
 
-loadJobs();
+    const job = state.jobs[Number(button.dataset.cvJob)];
+    if (!job) return;
+
+    const filteredIndex = state.filtered.indexOf(job);
+    if (filteredIndex >= 0) {
+      openJobDetails(filteredIndex);
+    } else {
+      $("searchInput").value = "";
+      $("countrySelect").value = "";
+      $("typeSelect").value = "";
+      state.category = "all";
+      document.querySelectorAll(".filter-chip").forEach(chip => {
+        chip.classList.toggle("active",chip.dataset.category === "all");
+      });
+      applyFilters();
+      const newIndex = state.filtered.indexOf(job);
+      if (newIndex >= 0) openJobDetails(newIndex);
+    }
+  });
+
+  const menuToggle = $("menuToggle");
+  const mainNav = $("mainNav");
+
+  menuToggle.addEventListener("click",() => {
+    const isOpen = mainNav.classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded",String(isOpen));
+  });
+
+  mainNav.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click",() => {
+      mainNav.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded","false");
+    });
+  });
+
+  loadJobs();
+}
+
+document.addEventListener("DOMContentLoaded",init);
