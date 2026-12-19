@@ -1,252 +1,202 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173d32">
-  <meta name="description" content="Discover global remote jobs, match your CV with opportunities and explore career news and insights with Workvique.">
-  <meta name="robots" content="index,follow">
-  <link rel="canonical" href="https://qureshiowais367-max.github.io/WORKVIQUE/">
-  <meta property="og:title" content="Workvique — Find Your Place in the World of Work">
-  <meta property="og:description" content="Global remote jobs, CV matching and career resources.">
-  <meta property="og:type" content="website">
-  <title>Workvique — Global Careers, Without Borders</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
-  <script type="application/ld+json">
-  {
-    "@context":"https://schema.org",
-    "@type":"Organization",
-    "name":"Workvique",
-    "url":"https://qureshiowais367-max.github.io/WORKVIQUE/",
-    "email":"workviquejobs@gmail.com"
-  }
-  </script>
-</head>
-<body>
-
-<header class="site-header">
-  <a class="brand" href="#home"><span class="brand-icon">W</span>work<span>vique</span></a>
-  <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
-  <nav id="mainNav">
-    <a href="#jobs">Find Jobs</a>
-    <a href="#cv-matcher">CV Matcher</a>
-    <a href="#news">Career News</a>
-    <a href="#insights">Insights</a>
-  </nav>
-  <a class="header-button" href="#jobs">Explore Jobs ↗</a>
-</header>
-
-<main id="home">
-
-  <section class="hero">
-    <div class="hero-content">
-      <div class="eyebrow"><span class="live-dot"></span> YOUR GLOBAL CAREER STARTS HERE</div>
-      <h1>Work without<br>limits. <em>Grow without</em><br><em>borders.</em></h1>
-      <p>Discover remote opportunities around the world, understand your career potential and find your next move.</p>
-      <div class="hero-actions">
-        <a class="button button-dark" href="#jobs">Explore opportunities ↗</a>
-        <a class="text-link" href="#cv-matcher">Match my CV ↓</a>
-      </div>
-      <div class="hero-footnote">GLOBAL OPPORTUNITIES · CAREER TOOLS · REAL SOURCES</div>
-    </div>
-    <div class="hero-art">
-      <div class="hero-circle">
-        <div class="circle-inner">W</div>
-        <span class="orbit-dot dot-one"></span>
-        <span class="orbit-dot dot-two"></span>
-        <span class="orbit-dot dot-three"></span>
-      </div>
-      <div class="art-card art-card-one"><b>Global talent</b><small>Opportunities beyond borders</small></div>
-      <div class="art-card art-card-two"><b>Career growth</b><small>Your next chapter begins here</small></div>
-    </div>
-  </section>
-
-  <div class="ticker">
-    <span>REMOTE WORK</span><i>✳</i><span>GLOBAL TALENT</span><i>✳</i>
-    <span>CAREER GROWTH</span><i>✳</i><span>NEW OPPORTUNITIES</span>
-  </div>
-
-  <!-- JOBS -->
-  <section class="section jobs-section" id="jobs">
-    <div class="section-heading">
-      <div>
-        <div class="eyebrow">THE OPPORTUNITY BOARD</div>
-        <h2>Find your next <em>opportunity.</em></h2>
-        <p>Explore real remote job listings and check their location requirements.</p>
-      </div>
-      <div class="jobs-total"><strong id="jobsCount">—</strong><span>available<br>listings</span></div>
-    </div>
-
-    <div class="job-filters">
-      <label class="search-field">
-        <span>⌕</span>
-        <input id="searchInput" type="search" placeholder="Search title, skill or company">
-      </label>
-      <label><small>Your country</small>
-        <select id="countrySelect">
-          <option value="Worldwide">Worldwide</option>
-          <option>Pakistan</option><option>United States</option>
-          <option>United Kingdom</option><option>Canada</option>
-          <option>India</option><option>United Arab Emirates</option>
-          <option>Australia</option><option>Germany</option><option>France</option>
-          <option>Philippines</option><option>Bangladesh</option><option>Nigeria</option>
-          <option>South Africa</option><option>Singapore</option><option>Brazil</option>
-          <option>Mexico</option><option>Kenya</option><option>Indonesia</option>
-          <option>Malaysia</option><option>New Zealand</option>
-        </select>
-      </label>
-      <label><small>Job type</small>
-        <select id="typeSelect">
-          <option value="all">All types</option>
-          <option value="full time">Full-time</option>
-          <option value="part time">Part-time</option>
-          <option value="contract">Contract</option>
-          <option value="internship">Internship</option>
-          <option value="freelance">Freelance</option>
-        </select>
-      </label>
-      <label><small>Sort by</small>
-        <select id="sortSelect">
-          <option value="newest">Newest first</option>
-          <option value="salary">Highest salary</option>
-          <option value="company">Company A–Z</option>
-        </select>
-      </label>
-    </div>
-
-    <div class="filter-chips" id="quickFilters">
-      <button class="chip active" data-filter="all">All jobs</button>
-      <button class="chip" data-filter="entry">Entry level</button>
-      <button class="chip" data-filter="experienced">Experienced</button>
-      <button class="chip" data-filter="internship">Internships</button>
-      <button class="chip" data-filter="freelance">Freelance</button>
-      <button class="reset-button" id="resetFilters">Reset ↺</button>
-    </div>
-
-    <div class="feed-status" id="jobsStatus">Connecting to job sources…</div>
-    <div class="job-grid" id="jobGrid">
-      <div class="loading">Loading opportunities…</div>
-    </div>
-    <div class="pagination" id="pagination"></div>
-    <div class="empty-state" id="emptyState" hidden>
-      <h3>No matching jobs found</h3>
-      <p>Try changing your country or search filters.</p>
-      <button class="button button-outline" id="emptyReset">Reset filters</button>
-    </div>
-    <p class="source-disclaimer">Listings are sourced from external job providers. Always verify eligibility and application details on the original employer website.</p>
-  </section>
-
-  <!-- CV MATCHER -->
-  <section class="section cv-section" id="cv-matcher">
-    <div class="section-heading">
-      <div>
-        <div class="eyebrow">YOUR CAREER PROFILE</div>
-        <h2>Let your CV find its <em>match.</em></h2>
-        <p>Upload your CV and compare its skills with available job descriptions. Your CV is processed in your browser.</p>
-      </div>
-      <div class="section-symbol">CV<span>↗</span></div>
-    </div>
-
-    <div class="cv-layout">
-      <div class="cv-upload-panel">
-        <div class="panel-label">01 — UPLOAD YOUR CV</div>
-        <div class="upload-icon">↑</div>
-        <h3>Bring your experience in.</h3>
-        <p>Choose a PDF, DOCX or TXT file to extract your skills and experience.</p>
-        <label class="upload-button" for="cvFile">Choose CV file</label>
-        <input id="cvFile" type="file" accept=".pdf,.docx,.txt" hidden>
-        <div id="fileResult" class="file-result">No CV selected</div>
-        <div class="privacy-note">🔒 Your CV stays on this device. It is not uploaded to Workvique.</div>
-      </div>
-
-      <div class="cv-results-panel">
-        <div class="panel-label">02 — YOUR MATCH RESULTS</div>
-        <div id="cvResults" class="cv-results">
-          <div class="results-empty">
-            <div class="empty-symbol">◎</div>
-            <h3>Your career matches will appear here.</h3>
-            <p>Upload a CV to compare your skills with the current job listings.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- NEWS -->
-  <section class="section news-section" id="news">
-    <div class="section-heading">
-      <div>
-        <div class="eyebrow">WHAT'S HAPPENING IN THE WORKING WORLD</div>
-        <h2>Career news & <em>developments.</em></h2>
-        <p>Updates from external publishers, with links to the original reporting.</p>
-      </div>
-      <span class="section-mark">NEWSROOM</span>
-    </div>
-    <div class="news-grid" id="newsGrid">
-      <div class="news-loading">News feed is not connected yet.</div>
-    </div>
-    <p class="source-disclaimer">Articles will be displayed with their publisher, publication date and original source link.</p>
-  </section>
-
-  <!-- INSIGHTS -->
-  <section class="section insights-section" id="insights">
-    <div class="section-heading">
-      <div>
-        <div class="eyebrow">MAKE YOUR NEXT MOVE INFORMED</div>
-        <h2>Career & market <em>insights.</em></h2>
-        <p>Explore useful information backed by job listing data and published sources.</p>
-      </div>
-    </div>
-    <div class="insights-grid" id="insightsGrid">
-      <article class="insight-card"><span>01</span><h3>Salary landscape</h3><p>Salary information will be calculated from listings where employers provide it.</p></article>
-      <article class="insight-card"><span>02</span><h3>Skills in demand</h3><p>Skills will be analysed from current job descriptions.</p></article>
-      <article class="insight-card"><span>03</span><h3>Remote hiring trends</h3><p>Explore patterns in available remote opportunities.</p></article>
-      <article class="insight-card"><span>04</span><h3>Career development</h3><p>Practical guidance for CVs, applications and interviews.</p></article>
-    </div>
-  </section>
-
-  <!-- COUNTRIES -->
-  <section class="section countries-section" id="countries">
-    <div class="country-banner">
-      <div>
-        <div class="eyebrow">YOUR LOCATION. YOUR OPPORTUNITIES.</div>
-        <h2>Talent has <em>no borders.</em></h2>
-        <p>Choose your country in the job search section to find opportunities that list your location as eligible.</p>
-      </div>
-      <a class="button button-light" href="#jobs">Explore by country ↗</a>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="footer-top">
-      <a class="brand footer-brand" href="#home"><span class="brand-icon">W</span>work<span>vique</span></a>
-      <p>Building a world where opportunity travels further.</p>
-      <a href="mailto:workviquejobs@gmail.com">workviquejobs@gmail.com</a>
-    </div>
-    <div class="footer-bottom">
-      <span>© <span id="year"></span> Workvique</span>
-      <span>Global careers. Without borders.</span>
-      <a href="#home">Back to top ↑</a>
-    </div>
-  </footer>
-
-</main>
-
-<div class="job-modal" id="jobModal" aria-hidden="true">
-  <div class="modal-backdrop" data-close-modal></div>
-  <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <button class="modal-close" id="modalClose" aria-label="Close">×</button>
-    <div id="modalContent"></div>
-  </section>
-</div>
-
-<script src="app.js"></script>
-</body>
-</html>
+<label><small>Your country</small>
+  <select id="countrySelect">
+    <option value="Worldwide">Worldwide</option>
+    <option>Afghanistan</option>
+    <option>Albania</option>
+    <option>Algeria</option>
+    <option>Andorra</option>
+    <option>Angola</option>
+    <option>Antigua and Barbuda</option>
+    <option>Argentina</option>
+    <option>Armenia</option>
+    <option>Australia</option>
+    <option>Austria</option>
+    <option>Azerbaijan</option>
+    <option>Bahamas</option>
+    <option>Bahrain</option>
+    <option>Bangladesh</option>
+    <option>Barbados</option>
+    <option>Belarus</option>
+    <option>Belgium</option>
+    <option>Belize</option>
+    <option>Benin</option>
+    <option>Bhutan</option>
+    <option>Bolivia</option>
+    <option>Bosnia and Herzegovina</option>
+    <option>Botswana</option>
+    <option>Brazil</option>
+    <option>Brunei</option>
+    <option>Bulgaria</option>
+    <option>Burkina Faso</option>
+    <option>Burundi</option>
+    <option>Cambodia</option>
+    <option>Cameroon</option>
+    <option>Canada</option>
+    <option>Cape Verde</option>
+    <option>Central African Republic</option>
+    <option>Chad</option>
+    <option>Chile</option>
+    <option>China</option>
+    <option>Colombia</option>
+    <option>Comoros</option>
+    <option>Congo</option>
+    <option>Costa Rica</option>
+    <option>Côte d’Ivoire</option>
+    <option>Croatia</option>
+    <option>Cuba</option>
+    <option>Cyprus</option>
+    <option>Czechia</option>
+    <option>Democratic Republic of the Congo</option>
+    <option>Denmark</option>
+    <option>Djibouti</option>
+    <option>Dominica</option>
+    <option>Dominican Republic</option>
+    <option>Ecuador</option>
+    <option>Egypt</option>
+    <option>El Salvador</option>
+    <option>Equatorial Guinea</option>
+    <option>Eritrea</option>
+    <option>Estonia</option>
+    <option>Eswatini</option>
+    <option>Ethiopia</option>
+    <option>Fiji</option>
+    <option>Finland</option>
+    <option>France</option>
+    <option>Gabon</option>
+    <option>Gambia</option>
+    <option>Georgia</option>
+    <option>Germany</option>
+    <option>Ghana</option>
+    <option>Greece</option>
+    <option>Grenada</option>
+    <option>Guatemala</option>
+    <option>Guinea</option>
+    <option>Guinea-Bissau</option>
+    <option>Guyana</option>
+    <option>Haiti</option>
+    <option>Honduras</option>
+    <option>Hungary</option>
+    <option>Iceland</option>
+    <option>India</option>
+    <option>Indonesia</option>
+    <option>Iran</option>
+    <option>Iraq</option>
+    <option>Ireland</option>
+    <option>Israel</option>
+    <option>Italy</option>
+    <option>Jamaica</option>
+    <option>Japan</option>
+    <option>Jordan</option>
+    <option>Kazakhstan</option>
+    <option>Kenya</option>
+    <option>Kiribati</option>
+    <option>Kuwait</option>
+    <option>Kyrgyzstan</option>
+    <option>Laos</option>
+    <option>Latvia</option>
+    <option>Lebanon</option>
+    <option>Lesotho</option>
+    <option>Liberia</option>
+    <option>Libya</option>
+    <option>Liechtenstein</option>
+    <option>Lithuania</option>
+    <option>Luxembourg</option>
+    <option>Madagascar</option>
+    <option>Malawi</option>
+    <option>Malaysia</option>
+    <option>Maldives</option>
+    <option>Mali</option>
+    <option>Malta</option>
+    <option>Marshall Islands</option>
+    <option>Mauritania</option>
+    <option>Mauritius</option>
+    <option>Mexico</option>
+    <option>Micronesia</option>
+    <option>Moldova</option>
+    <option>Monaco</option>
+    <option>Mongolia</option>
+    <option>Montenegro</option>
+    <option>Morocco</option>
+    <option>Mozambique</option>
+    <option>Myanmar</option>
+    <option>Namibia</option>
+    <option>Nauru</option>
+    <option>Nepal</option>
+    <option>Netherlands</option>
+    <option>New Zealand</option>
+    <option>Nicaragua</option>
+    <option>Niger</option>
+    <option>Nigeria</option>
+    <option>North Korea</option>
+    <option>North Macedonia</option>
+    <option>Norway</option>
+    <option>Oman</option>
+    <option>Pakistan</option>
+    <option>Palau</option>
+    <option>Palestine</option>
+    <option>Panama</option>
+    <option>Papua New Guinea</option>
+    <option>Paraguay</option>
+    <option>Peru</option>
+    <option>Philippines</option>
+    <option>Poland</option>
+    <option>Portugal</option>
+    <option>Qatar</option>
+    <option>Romania</option>
+    <option>Russia</option>
+    <option>Rwanda</option>
+    <option>Saint Kitts and Nevis</option>
+    <option>Saint Lucia</option>
+    <option>Saint Vincent and the Grenadines</option>
+    <option>Samoa</option>
+    <option>San Marino</option>
+    <option>Sao Tome and Principe</option>
+    <option>Saudi Arabia</option>
+    <option>Senegal</option>
+    <option>Serbia</option>
+    <option>Seychelles</option>
+    <option>Sierra Leone</option>
+    <option>Singapore</option>
+    <option>Slovakia</option>
+    <option>Slovenia</option>
+    <option>Solomon Islands</option>
+    <option>Somalia</option>
+    <option>South Africa</option>
+    <option>South Korea</option>
+    <option>South Sudan</option>
+    <option>Spain</option>
+    <option>Sri Lanka</option>
+    <option>Sudan</option>
+    <option>Suriname</option>
+    <option>Sweden</option>
+    <option>Switzerland</option>
+    <option>Syria</option>
+    <option>Taiwan</option>
+    <option>Tajikistan</option>
+    <option>Tanzania</option>
+    <option>Thailand</option>
+    <option>Timor-Leste</option>
+    <option>Togo</option>
+    <option>Tonga</option>
+    <option>Trinidad and Tobago</option>
+    <option>Tunisia</option>
+    <option>Turkey</option>
+    <option>Turkmenistan</option>
+    <option>Tuvalu</option>
+    <option>Uganda</option>
+    <option>Ukraine</option>
+    <option>United Arab Emirates</option>
+    <option>United Kingdom</option>
+    <option>United States</option>
+    <option>Uruguay</option>
+    <option>Uzbekistan</option>
+    <option>Vanuatu</option>
+    <option>Vatican City</option>
+    <option>Venezuela</option>
+    <option>Vietnam</option>
+    <option>Yemen</option>
+    <option>Zambia</option>
+    <option>Zimbabwe</option>
+  </select>
+</label>
