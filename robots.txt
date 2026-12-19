@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://qureshiowais367-max.github.io/WORKVIQUE/sitemap.xml
