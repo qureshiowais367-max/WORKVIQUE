@@ -2,8 +2,8 @@
 (() => {
   "use strict";
 
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
   const state = {
     jobs: [],
@@ -18,20 +18,15 @@
     cvText: ""
   };
 
-  const AI_ENDPOINT = window.WORKVIQUE_CONFIG?.aiEndpoint || "";
-
-  const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[char]);
+  })[c]);
 
   const cleanText = value => String(value ?? "")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/\s+/g, " ").trim();
 
   const number = value =>
     value !== null && value !== undefined && value !== "" &&
@@ -44,14 +39,14 @@
 
     const currency = job.currency || "USD";
     const period = job.salaryPeriod ? " / " + job.salaryPeriod : "";
-    const format = n => new Intl.NumberFormat("en-US", {
+    const fmt = n => new Intl.NumberFormat("en-US", {
       maximumFractionDigits: 0
     }).format(n);
 
-    if (min !== null && max !== null) {
-      return `${currency} ${format(min)}${min !== max ? "–" + format(max) : ""}${period}`;
-    }
-    return `${currency} ${format(min ?? max)}${period}`;
+    if (min !== null && max !== null)
+      return `${currency} ${fmt(min)}${min !== max ? "–" + fmt(max) : ""}${period}`;
+
+    return `${currency} ${fmt(min ?? max)}${period}`;
   }
 
   function locations(job) {
@@ -64,11 +59,8 @@
     if (country === "Worldwide") return true;
 
     const aliases = {
-      "USA": "United States",
-      "US": "United States",
-      "UK": "United Kingdom",
-      "UAE": "United Arab Emirates",
-      "Türkiye": "Turkey"
+      USA: "United States", US: "United States",
+      UK: "United Kingdom", UAE: "United Arab Emirates"
     };
 
     const selected = (aliases[country] || country).toLowerCase();
@@ -78,51 +70,49 @@
 
     if (!restrictions.length) return true;
 
-    const worldwide = [
-      "worldwide", "anywhere", "remote worldwide", "global",
-      "all countries", "everywhere"
+    const global = [
+      "worldwide", "anywhere", "remote worldwide",
+      "global", "all countries", "everywhere"
     ];
 
-    if (restrictions.some(x => worldwide.includes(x))) return true;
+    if (restrictions.some(x => global.includes(x))) return true;
 
-    const regionMap = {
+    const regions = {
       "United States": ["north america", "americas"],
-      "Canada": ["north america", "americas"],
+      Canada: ["north america", "americas"],
       "United Kingdom": ["europe", "emea"],
-      "Germany": ["europe", "emea"],
-      "France": ["europe", "emea"],
-      "Netherlands": ["europe", "emea"],
-      "Spain": ["europe", "emea"],
-      "Italy": ["europe", "emea"],
-      "Portugal": ["europe", "emea"],
-      "Ireland": ["europe", "emea"],
-      "Sweden": ["europe", "emea"],
-      "Norway": ["europe", "emea"],
-      "Denmark": ["europe", "emea"],
-      "Switzerland": ["europe", "emea"],
-      "Poland": ["europe", "emea"],
-      "Pakistan": ["asia", "apac"],
-      "India": ["asia", "apac"],
-      "Bangladesh": ["asia", "apac"],
-      "Philippines": ["asia", "apac"],
-      "Singapore": ["asia", "apac"],
-      "Malaysia": ["asia", "apac"],
-      "Indonesia": ["asia", "apac"],
-      "Australia": ["apac", "asia pacific"],
+      Germany: ["europe", "emea"],
+      France: ["europe", "emea"],
+      Netherlands: ["europe", "emea"],
+      Spain: ["europe", "emea"],
+      Italy: ["europe", "emea"],
+      Ireland: ["europe", "emea"],
+      Sweden: ["europe", "emea"],
+      Norway: ["europe", "emea"],
+      Denmark: ["europe", "emea"],
+      Switzerland: ["europe", "emea"],
+      Poland: ["europe", "emea"],
+      Pakistan: ["asia", "apac"],
+      India: ["asia", "apac"],
+      Bangladesh: ["asia", "apac"],
+      Philippines: ["asia", "apac"],
+      Singapore: ["asia", "apac"],
+      Malaysia: ["asia", "apac"],
+      Indonesia: ["asia", "apac"],
+      Australia: ["apac", "asia pacific"],
       "New Zealand": ["apac", "asia pacific"],
-      "Japan": ["asia", "apac"],
+      Japan: ["asia", "apac"],
       "South Korea": ["asia", "apac"],
       "United Arab Emirates": ["middle east", "emea"],
       "Saudi Arabia": ["middle east", "emea"],
       "South Africa": ["africa", "emea"],
-      "Nigeria": ["africa", "emea"],
-      "Kenya": ["africa", "emea"],
-      "Brazil": ["latin america", "south america", "americas"],
-      "Mexico": ["latin america", "north america", "americas"],
-      "Argentina": ["latin america", "south america", "americas"]
+      Nigeria: ["africa", "emea"],
+      Kenya: ["africa", "emea"],
+      Brazil: ["latin america", "south america", "americas"],
+      Mexico: ["latin america", "north america", "americas"]
     };
 
-    const terms = [selected, ...(regionMap[country] || [])];
+    const terms = [selected, ...(regions[country] || [])];
 
     return restrictions.some(item =>
       terms.some(term => item === term || item.includes(term))
@@ -135,15 +125,12 @@
   }
 
   function categoryMatches(job) {
-    const seniority = (
-      Array.isArray(job.seniority)
-        ? job.seniority.join(" ")
-        : String(job.seniority || "")
-    ).toLowerCase();
+    const seniority = Array.isArray(job.seniority)
+      ? job.seniority.join(" ")
+      : String(job.seniority || "");
 
+    const combined = (seniority + " " + (job.title || "")).toLowerCase();
     const type = typeOf(job);
-    const title = String(job.title || "").toLowerCase();
-    const combined = seniority + " " + title;
 
     if (state.category === "entry")
       return /entry|junior|graduate|intern|associate|trainee/.test(combined);
@@ -152,7 +139,7 @@
       return /senior|lead|manager|director|mid.level|principal|experienced/.test(combined);
 
     if (state.category === "internship")
-      return /intern/.test(type + " " + seniority + " " + title);
+      return /intern/.test(type + " " + combined);
 
     if (state.category === "freelance")
       return /freelance|contract/.test(type);
@@ -173,11 +160,10 @@
     const stamp = Number(job.pubDate);
     if (!stamp) return "Recently listed";
     const date = new Date(stamp * 1000);
-    return Number.isNaN(date.getTime())
-      ? "Recently listed"
-      : date.toLocaleDateString(undefined, {
-          month: "short", day: "numeric", year: "numeric"
-        });
+    return Number.isNaN(date.getTime()) ? "Recently listed" :
+      date.toLocaleDateString(undefined, {
+        month: "short", day: "numeric", year: "numeric"
+      });
   }
 
   function matchesSearch(job) {
@@ -186,6 +172,7 @@
       job.title, job.companyName, job.excerpt, job.description,
       job.parentCategories, job.categories, job.employmentType, job.seniority
     ].flat().join(" ").toLowerCase();
+
     return content.includes(state.search);
   }
 
@@ -196,11 +183,13 @@
         (number(a.maxSalary) ?? number(a.minSalary) ?? 0)
       );
     }
+
     if (state.sort === "company") {
       return list.sort((a, b) =>
         String(a.companyName || "").localeCompare(String(b.companyName || ""))
       );
     }
+
     return list.sort((a, b) =>
       (Number(b.pubDate) || 0) - (Number(a.pubDate) || 0)
     );
@@ -214,6 +203,7 @@
       categoryMatches(job) &&
       matchesSearch(job)
     ));
+
     state.page = 1;
     render();
   }
@@ -221,7 +211,7 @@
   function jobCard(job, index) {
     const company = job.companyName || "Company";
     const logo = job.companyLogo && /^https?:\/\//i.test(job.companyLogo)
-      ? `<img src="${safe(job.companyLogo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+      ? `<img src="${safe(job.companyLogo)}" alt="" loading="lazy">`
       : safe(company.slice(0, 1).toUpperCase());
 
     const tags = [
@@ -247,8 +237,7 @@
           <span class="salary">${safe(salary(job))}</span>
           <button class="details-btn" data-job-index="${index}">View details ↗</button>
         </div>
-      </article>
-    `;
+      </article>`;
   }
 
   function render() {
@@ -256,6 +245,7 @@
     const count = $("#jobsCount");
     const empty = $("#emptyState");
     const status = $("#jobsStatus");
+
     if (!grid || !count || !empty || !status) return;
 
     count.textContent = state.filtered.length.toLocaleString();
@@ -293,8 +283,7 @@
     element.innerHTML = `
       <button ${state.page === 1 ? "disabled" : ""} data-page="${state.page - 1}">← Previous</button>
       <span>Page ${state.page} of ${pages}</span>
-      <button ${state.page === pages ? "disabled" : ""} data-page="${state.page + 1}">Next →</button>
-    `;
+      <button ${state.page === pages ? "disabled" : ""} data-page="${state.page + 1}">Next →</button>`;
   }
 
   function openJob(index) {
@@ -302,6 +291,8 @@
     if (!job) return;
 
     const content = $("#modalContent");
+    if (!content) return;
+
     const restrictions = Array.isArray(job.locationRestrictions) &&
       job.locationRestrictions.length
       ? job.locationRestrictions.join(", ")
@@ -337,10 +328,8 @@
       </div>
       ${link
         ? `<a class="button apply-now" href="${safe(link)}" target="_blank" rel="noopener noreferrer">Apply on employer website ↗</a>`
-        : `<p class="no-link">An application link was not provided for this listing.</p>`
-      }
-      <p class="modal-note">Confirm the latest details and eligibility on the employer’s website before applying.</p>
-    `;
+        : `<p class="no-link">An application link was not provided for this listing.</p>`}
+      <p class="modal-note">Confirm the latest details and eligibility on the employer’s website before applying.</p>`;
 
     $("#jobModal").classList.add("open");
     $("#jobModal").setAttribute("aria-hidden", "false");
@@ -348,15 +337,18 @@
   }
 
   function closeModal() {
-    $("#jobModal").classList.remove("open");
-    $("#jobModal").setAttribute("aria-hidden", "true");
+    $("#jobModal")?.classList.remove("open");
+    $("#jobModal")?.setAttribute("aria-hidden", "true");
     document.body.classList.remove("modal-open");
   }
 
   function resetFilters() {
     Object.assign(state, {
-      country: "Worldwide", type: "all", category: "all",
-      search: "", sort: "newest"
+      country: "Worldwide",
+      type: "all",
+      category: "all",
+      search: "",
+      sort: "newest"
     });
 
     $("#countrySelect").value = "Worldwide";
@@ -367,10 +359,11 @@
     $$(".chip").forEach(button =>
       button.classList.toggle("active", button.dataset.filter === "all")
     );
+
     applyFilters();
   }
 
-  // CV reading and matching
+  // CV MATCHER
 
   const skillDictionary = [
     "javascript", "typescript", "python", "java", "c++", "c#", "php",
@@ -396,9 +389,11 @@
 
   function findSkills(text) {
     const normalized = String(text || "").toLowerCase();
+
     return skillDictionary.filter(skill => {
       const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return new RegExp("(^|[^a-z0-9])" + escaped + "([^a-z0-9]|$)", "i").test(normalized);
+      return new RegExp("(^|[^a-z0-9])" + escaped + "([^a-z0-9]|$)", "i")
+        .test(normalized);
     });
   }
 
@@ -408,26 +403,35 @@
     if (ext === "txt") return await file.text();
 
     if (ext === "pdf") {
-      if (!window.pdfjsLib) throw new Error("PDF reader could not load. Check your internet connection and try again.");
+      if (!window.pdfjsLib)
+        throw new Error("PDF reader could not load. Check your internet connection.");
 
       pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-      const buffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      const pdf = await pdfjsLib.getDocument({
+        data: await file.arrayBuffer()
+      }).promise;
+
       let text = "";
 
-      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-        const page = await pdf.getPage(pageNumber);
+      for (let n = 1; n <= pdf.numPages; n++) {
+        const page = await pdf.getPage(n);
         const content = await page.getTextContent();
         text += content.items.map(item => item.str).join(" ") + "\n";
       }
+
       return text;
     }
 
     if (ext === "docx") {
-      if (!window.mammoth) throw new Error("DOCX reader could not load. Check your internet connection and try again.");
-      const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+      if (!window.mammoth)
+        throw new Error("DOCX reader could not load. Check your internet connection.");
+
+      const result = await mammoth.extractRawText({
+        arrayBuffer: await file.arrayBuffer()
+      });
+
       return result.value;
     }
 
@@ -456,12 +460,12 @@
           .match(/[a-z][a-z0-9+#.-]{2,}/g) || [];
 
         const titleMatches = titleWords.filter(word => cvWords.has(word)).length;
+
         const skillScore = jobSkills.length
-          ? Math.round((matched.length / jobSkills.length) * 85)
-          : 0;
+          ? Math.round((matched.length / jobSkills.length) * 85) : 0;
+
         const titleScore = titleWords.length
-          ? Math.round((titleMatches / titleWords.length) * 15)
-          : 0;
+          ? Math.round((titleMatches / titleWords.length) * 15) : 0;
 
         return {
           job,
@@ -479,6 +483,8 @@
 
   function renderCVResults(result) {
     const target = $("#cvResults");
+    if (!target) return;
+
     const skillLine = result.cvSkills.length
       ? result.cvSkills.map(safe).join(", ")
       : "No recognised skills found in the uploaded text.";
@@ -497,22 +503,21 @@
           <p>${safe(item.job.companyName || "Company")} · ${safe(locations(item.job))}</p>
           <p><b>Matched skills:</b> ${item.matched.length ? item.matched.map(safe).join(", ") : "Title keywords"}</p>
           ${item.missing.length ? `<p><b>Other listed skills:</b> ${item.missing.slice(0, 6).map(safe).join(", ")}</p>` : ""}
-          <a href="${safe(item.job.applicationLink || "#")}" target="_blank" rel="noopener noreferrer">View original opportunity ↗</a>
+          ${item.job.applicationLink && /^https?:\/\//i.test(item.job.applicationLink)
+            ? `<a href="${safe(item.job.applicationLink)}" target="_blank" rel="noopener noreferrer">View original opportunity ↗</a>`
+            : ""}
         </article>
       `).join("") : `
         <div class="results-empty">
           <h3>No clear matches found</h3>
           <p>Try a CV with more searchable text or select Worldwide to compare against more listings.</p>
-        </div>
-      `}
-      <p class="source-disclaimer">Match scores are approximate keyword comparisons, not a hiring decision or guarantee. Some job descriptions may not list skills explicitly.</p>
-    `;
+        </div>`}
+      <p class="source-disclaimer">Match scores are approximate keyword comparisons, not a hiring decision or guarantee.</p>`;
   }
 
   async function handleCV(file) {
     const result = $("#fileResult");
     const target = $("#cvResults");
-
     if (!file) return;
 
     if (!/\.(pdf|docx|txt)$/i.test(file.name)) {
@@ -530,11 +535,11 @@
 
     try {
       const text = await extractCV(file);
-      if (!text.trim()) throw new Error("No readable text was found. Scanned image-only PDFs may not work.");
+      if (!text.trim())
+        throw new Error("No readable text was found. Scanned image-only PDFs may not work.");
 
       state.cvText = text;
-      const matches = matchCV(text);
-      renderCVResults(matches);
+      renderCVResults(matchCV(text));
       result.textContent = `${file.name} · ${(file.size / 1024).toFixed(1)} KB · Processed on this device`;
     } catch (error) {
       console.error("CV processing error:", error);
@@ -543,7 +548,7 @@
     }
   }
 
-  // Data-based insights
+  // REAL DATA-BASED INSIGHTS
 
   function renderInsights() {
     const target = $("#insightsGrid");
@@ -572,8 +577,7 @@
     });
 
     const topSkills = Object.entries(skills)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5);
+      .sort((a, b) => b[1] - a[1]).slice(0, 5);
 
     const categories = {};
     active.forEach(job => {
@@ -584,108 +588,28 @@
     });
 
     const topCategories = Object.entries(categories)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5);
+      .sort((a, b) => b[1] - a[1]).slice(0, 5);
 
     target.innerHTML = `
       <article class="insight-card">
-        <span>01</span>
-        <h3>Active listings</h3>
+        <span>01</span><h3>Active listings</h3>
         <p>${active.length.toLocaleString()} listings in the current feed have not passed their listed expiry date.</p>
       </article>
       <article class="insight-card">
-        <span>02</span>
-        <h3>Salary snapshot</h3>
-        <p>${average ? `Average listed maximum/minimum salary figure: USD or mixed currencies ${average.toLocaleString()}.` : "Not enough salary information is available."} Based on ${salaryValues.length} listings with salary data; currencies may differ.</p>
+        <span>02</span><h3>Salary snapshot</h3>
+        <p>${average ? `Average listed salary figure: ${average.toLocaleString()}.` : "Not enough salary information is available."} Based on ${salaryValues.length} listings; currencies may differ.</p>
       </article>
       <article class="insight-card">
-        <span>03</span>
-        <h3>Skills appearing in jobs</h3>
+        <span>03</span><h3>Skills appearing in jobs</h3>
         <p>${topSkills.length ? topSkills.map(([skill, count]) => `${safe(skill)} (${count})`).join(" · ") : "Not enough skill data available."}</p>
       </article>
       <article class="insight-card">
-        <span>04</span>
-        <h3>Hiring categories</h3>
+        <span>04</span><h3>Hiring categories</h3>
         <p>${topCategories.length ? topCategories.map(([name, count]) => `${safe(name)} (${count})`).join(" · ") : "Category information is not available."}</p>
-      </article>
-    `;
+      </article>`;
   }
 
-  // AI assistant: requires a separately hosted secure backend.
-
-  function addChatMessage(message, type) {
-    const box = $("#chatMessages");
-    const item = document.createElement("div");
-    item.className = type === "user" ? "user-message" : "assistant-message";
-    item.textContent = message;
-    box.appendChild(item);
-    box.scrollTop = box.scrollHeight;
-  }
-
-  async function sendChatMessage(message) {
-    if (!AI_ENDPOINT) {
-      addChatMessage(
-        "The AI service is not connected yet. Workvique needs a secure backend to provide genuine AI answers. No simulated answer will be shown.",
-        "assistant"
-      );
-      return;
-    }
-
-    try {
-      const response = await fetch(AI_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message,
-          cvText: state.cvText.slice(0, 12000),
-          country: state.country
-        })
-      });
-
-      if (!response.ok) throw new Error("AI service returned an error.");
-
-      const data = await response.json();
-      const answer = data.reply || data.answer || data.message;
-
-      if (!answer || typeof answer !== "string") {
-        throw new Error("The AI service did not return a readable answer.");
-      }
-
-      addChatMessage(answer, "assistant");
-    } catch (error) {
-      console.error("AI connection error:", error);
-      addChatMessage(
-        "I couldn't connect to the AI service. Please try again later.",
-        "assistant"
-      );
-    }
-  }
-
-  function setupAI() {
-    const status = $("#aiStatus");
-    const availability = $("#assistantAvailability");
-
-    if (AI_ENDPOINT) {
-      status.textContent = "AI endpoint configured. Service availability is checked when you send a message.";
-      availability.textContent = "AI service configured";
-    } else {
-      status.textContent = "AI connection is not configured yet. A secure backend is required.";
-      availability.textContent = "Not connected";
-    }
-
-    $("#chatForm").addEventListener("submit", async event => {
-      event.preventDefault();
-      const input = $("#chatInput");
-      const message = input.value.trim();
-      if (!message) return;
-
-      addChatMessage(message, "user");
-      input.value = "";
-      await sendChatMessage(message);
-    });
-  }
-
-  // News remains explicitly unavailable until a real feed is connected.
+  // NEWS — NO INVENTED HEADLINES
 
   function setupNewsStatus() {
     const target = $("#newsGrid");
@@ -695,9 +619,10 @@
       <div class="news-loading">
         <h3>Career news feed is not connected yet.</h3>
         <p>Real publisher feeds and article links will appear here once the news service is configured. We will not display invented headlines.</p>
-      </div>
-    `;
+      </div>`;
   }
+
+  // LOAD JOBS
 
   async function loadJobs() {
     const status = $("#jobsStatus");
@@ -708,40 +633,45 @@
         cache: "no-store"
       });
 
-      if (!response.ok) {
+      if (!response.ok)
         throw new Error("Could not load jobs.json (" + response.status + ").");
-      }
 
       const data = await response.json();
+
       state.jobs = Array.isArray(data)
         ? data
         : (Array.isArray(data.jobs) ? data.jobs : []);
 
-      if (!state.jobs.length) throw new Error("The jobs feed is currently empty.");
+      if (!state.jobs.length)
+        throw new Error("The jobs feed is currently empty.");
 
       applyFilters();
 
       const fetched = data.fetchedAt
-        ? new Date(data.fetchedAt).toLocaleString()
-        : "";
+        ? new Date(data.fetchedAt).toLocaleString() : "";
 
-      status.textContent = `Job feed loaded successfully · ${state.jobs.length.toLocaleString()} source listings${fetched ? " · Last feed update: " + fetched : ""}.`;
+      status.textContent =
+        `Job feed loaded successfully · ${state.jobs.length.toLocaleString()} source listings${fetched ? " · Last feed update: " + fetched : ""}.`;
+
     } catch (error) {
       console.error("Workvique jobs error:", error);
       status.textContent = "We couldn't load the job feed. Please try again.";
+
       grid.innerHTML = `
         <div class="loading error">
           <h3>Jobs are temporarily unavailable</h3>
           <p>${safe(error.message)}</p>
           <button class="button button-outline" id="retryJobs">Try again</button>
-        </div>
-      `;
+        </div>`;
+
       grid.hidden = false;
       $("#emptyState").hidden = true;
       $("#jobsCount").textContent = "0";
       $("#retryJobs")?.addEventListener("click", loadJobs);
     }
   }
+
+  // BUTTONS AND PAGE EVENTS
 
   function setupEvents() {
     $("#searchInput").addEventListener("input", event => {
@@ -787,12 +717,14 @@
     $("#pagination").addEventListener("click", event => {
       const button = event.target.closest("[data-page]");
       if (!button || button.disabled) return;
+
       state.page = Number(button.dataset.page);
       render();
       $("#jobs").scrollIntoView({ behavior: "smooth" });
     });
 
     $("#modalClose").addEventListener("click", closeModal);
+
     $("#jobModal").addEventListener("click", event => {
       if (event.target.matches("[data-close-modal]")) closeModal();
     });
@@ -822,8 +754,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     $("#year").textContent = new Date().getFullYear();
     setupEvents();
-    setupAI();
     setupNewsStatus();
     loadJobs();
   });
+
 })();
